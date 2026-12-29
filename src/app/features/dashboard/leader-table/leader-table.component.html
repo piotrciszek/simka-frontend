@@ -1,0 +1,29 @@
+<article class="leader-card">
+  <h2>{{ title() }}</h2>
+
+  <table class="leader-table">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Player</th>
+        <th>Team</th>
+        <th>{{ statLabel() }}</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      @for (row of rows(); track $index) {
+        <tr>
+          <td>{{ $index + 1 }}</td>
+		  <td [title]="row.player">{{ row.player }}</td>
+		  <td [title]="row.team">{{ row.team }}</td>
+          <td>{{ row.value.toFixed(1) }}</td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="4">No data available</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</article>

@@ -191,10 +191,10 @@ export const routes: Routes = [
       import('./shared/components/layout/layout.component').then(m => m.LayoutComponent),
     canActivate: [authGuard],
     children: [
-      {
-        path: 'home',
-        loadComponent: () => import('./features/home/home.component').then(m => m.HomeComponent),
-      },
+	  {
+	    path: 'home',
+	    loadComponent: () => import('./features/dashboard/dashboard.component').then(m => m.DashboardComponent),
+	  },
       {
         path: 'tactics',
         loadComponent: () =>
