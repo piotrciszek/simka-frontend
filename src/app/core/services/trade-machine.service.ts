@@ -27,6 +27,10 @@ export class TradeMachineService {
     }))
   );
 
+  clearMoves(): void {
+  this.tradeMoves.set([]);
+	}
+  
   setPlayers(players: TradePlayer[]): void {
     this.players.set(players);
   }

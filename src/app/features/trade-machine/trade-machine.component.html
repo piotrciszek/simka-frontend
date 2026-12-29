@@ -84,7 +84,17 @@
           <div>
             <h3>{{ summary.team }}</h3>
 
-            <p>Total Salary Before: <strong>{{ money(summary.salaryBefore) }}</strong></p>
+            
+			<p>
+			  Roster:
+			  <span
+			    [class.trade-on]="rosterCount(summary.team) <= ROSTER_LIMIT"
+			    [class.trade-off]="rosterCount(summary.team) > ROSTER_LIMIT"
+			  >
+			    {{ rosterCount(summary.team) }}/{{ ROSTER_LIMIT }}
+			  </span>
+			</p>
+			<p>Total Salary Before: <strong>{{ money(summary.salaryBefore) }}</strong></p>
             <p>Salary OUT: <strong>{{ money(summary.salaryOut) }}</strong></p>
             <p>Salary IN: <strong>{{ money(summary.salaryIn) }}</strong></p>
             <p>Total Salary After: <strong>{{ money(summary.salaryAfter) }}</strong></p>
@@ -110,6 +120,15 @@
   }
 
   <div class="action-buttons">
+  
+	  <button
+	  mat-stroked-button
+	  color="warn"
+	  (click)="clearTrade()"
+	  [disabled]="!players().length"
+	>
+	  Clear
+	</button>
     <button
       mat-stroked-button
       color="accent"
@@ -119,6 +138,14 @@
     </button>
 
     <button
+	  mat-stroked-button
+	  color="accent"
+	  (click)="toggleFaForm()"
+	>
+	  Add FA
+	</button>
+	
+	<button
       mat-raised-button
       color="primary"
       routerLink="/trade-machine/summary"
@@ -174,4 +201,67 @@
       </button>
     </div>
   }
+  
+  @if (showFaForm()) {
+  <div class="minimum-form">
+    <mat-form-field appearance="outline">
+      <mat-label>Team</mat-label>
+
+      <mat-select
+        [ngModel]="faTeam()"
+        (selectionChange)="faTeam.set($event.value)"
+      >
+        @for (team of selectedTeams(); track team) {
+          <mat-option [value]="team">
+            {{ team }}
+          </mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Player</mat-label>
+
+      <mat-select
+        [ngModel]="faPlayerId()"
+        (selectionChange)="faPlayerId.set($event.value)"
+      >
+        @for (player of availableFreeAgents(); track player.id) {
+          <mat-option [value]="player.id">
+            {{ player.Name }}
+          </mat-option>
+        } @empty {
+          <mat-option disabled>
+            No free agents available
+          </mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Salary</mat-label>
+
+      <input
+        matInput
+        type="text"
+        inputmode="numeric"
+        [value]="faSalaryText()"
+        (input)="formatFaSalary($event)"
+      />
+    </mat-form-field>
+
+    <button
+      mat-raised-button
+      color="primary"
+      (click)="addFreeAgent()"
+      [disabled]="
+        !selectedTeams().includes(faTeam()) ||
+        !faPlayerId() ||
+        faSalaryValue() === null
+      "
+    >
+      Add
+    </button>
+  </div>
+}
 </section>
