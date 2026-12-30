@@ -4,26 +4,31 @@ Dokument opisuje wspólny wygląd widoków zalogowanych. Źródłem prawdy dla k
 
 ## Kolory i motywy
 
-Motywy `theme-light` i `theme-dark` generują tokeny Material 3 przez `mat.theme()`. Obecnie używają `mat.$orange-palette`. Motyw `theme-retro` pozostaje osobnym wyjątkiem.
+`src/styles.scss` definiuje dokładnie jedno `mat.theme()` i po nim nadpisuje tokeny przez `mat.theme-overrides()`. Kolory par jasny/ciemny są zapisane jako `light-dark(jasny, ciemny)`; wybór z `ThemeService` ustawia `color-scheme` na elemencie `html` i zapisuje nazwę motywu w `localStorage` pod kluczem `simbasket-theme`. `theme-retro` pozostaje dodatkowym wyjątkiem; nowy UI powinien obsługiwać co najmniej motywy jasny i ciemny.
 
-Preferowane tokeny systemowe:
+| Token                                                                | Jasny                 | Ciemny                | Zastosowanie                             |
+| -------------------------------------------------------------------- | --------------------- | --------------------- | ---------------------------------------- |
+| `surface`, `background`                                              | `#EEF1F6`             | `#0F1A2E`             | Tło strony i powierzchni głównej         |
+| `surface-container-lowest`, `-low`, bez sufiksu, `-high`, `-highest` | `#FFFFFF`             | `#18263F`             | Karty, panele i warstwy powierzchni      |
+| `on-surface`, `on-background`                                        | `#14213D`             | `#F2F5FA`             | Podstawowy tekst                         |
+| `on-surface-variant`                                                 | `#4D5B75`             | `#A9B6CC`             | Tekst drugorzędny                        |
+| `outline-variant`                                                    | `#D5DCE8`             | `#2C3D5E`             | Delikatne obramowania i separatory       |
+| `outline`                                                            | `#4D5B75`             | `#A9B6CC`             | Wyraźne obramowania                      |
+| `primary`                                                            | `#B84700`             | `#FF8A3D`             | Akcent i główne akcje                    |
+| `on-primary`                                                         | `#FFFFFF`             | `#1C0D02`             | Treść na akcjach głównych                |
+| `primary-container` / `on-primary-container`                         | `#F7D8C5` / `#431B08` | `#65300F` / `#FFE9DD` | Zaznaczone akcje i chipy w kolorze marki |
+| `secondary-container` / `on-secondary-container`                     | `#DCE7F5` / `#14213D` | `#263B5C` / `#E6EDF8` | Zaznaczone neutralne elementy i chipy    |
+| `error` / `on-error`                                                 | `#B3261E` / `#FFFFFF` | `#FFB4AB` / `#690005` | Błędy                                    |
 
-| Token                                                            | Zastosowanie                          |
-| ---------------------------------------------------------------- | ------------------------------------- |
-| `--mat-sys-primary` / `--mat-sys-on-primary`                     | Akcent i treść na akcjach głównych    |
-| `--mat-sys-primary-container` / `--mat-sys-on-primary-container` | Wypełnione akcje o niższym kontraście |
-| `--mat-sys-surface` / `--mat-sys-on-surface`                     | Tło strony i podstawowa treść         |
-| `--mat-sys-surface-container`                                    | Panele i drugi poziom powierzchni     |
-| `--mat-sys-surface-container-low`                                | Karty                                 |
-| `--mat-sys-on-surface-variant`                                   | Treść drugorzędna                     |
-| `--mat-sys-outline` / `--mat-sys-outline-variant`                | Obramowania i separatory              |
-| `--mat-sys-error`                                                | Błędy                                 |
+Zmienne aplikacji: `--sb-court` (`#F4E3CC` / `#1F3357`), `--sb-warning` (`#7A5C00` / `#FFD166`), `--sb-success` (`#1B6E3A` / `#7FD18B`) i `--sb-info` (`#1D5FB4` / `#8AB8FF`). Używać ich odpowiednio dla boiska, ostrzeżeń, powodzenia i informacji.
 
-Istniejące aliasy aplikacji mapują te role na `--bg-primary`, `--bg-secondary`, `--bg-card`, `--text-primary`, `--text-secondary`, `--accent`, `--border` i `--error`. Dla komunikatu sukcesu dostępny jest `--success`. Nowe reguły powinny używać tych aliasów lub bezpośrednio tokenów Material; nie dodawać kolorów hex/rgba w stylach widoków. Zmiany palety wprowadzać przy definicji motywu Material, nie przez ręczne nadpisywanie tokenów w komponentach.
+Aliasami zgodności są `--bg-primary`, `--bg-secondary`, `--bg-card`, `--surface`, `--text-primary`, `--text-secondary`, `--accent`, `--accent-hover`, `--border`, `--error`, `--success`, `--warning` i `--info`; wszystkie mapują się na tokeny Material lub zmienne `--sb-*`.
+
+**Zakaz kolorów na sztywno w komponentach.** Nie wpisywać hex, `rgb/rgba`, nazw kolorów ani własnych kolorowych wartości w SCSS/HTML/TS komponentów. Używać `--mat-sys-*`, `--sb-*` albo aliasów zgodności. Kolory i stany AG Grid mapować na te same tokeny w globalnym `styles.scss`. Nowe wartości palety definiować wyłącznie w `mat.theme-overrides()`.
 
 ## Typografia
 
-- Domyślna typografia Material to Roboto; treść strony używa roli `--mat-sys-body-medium`.
+- W motywach jasnym i ciemnym tekst bazowy to Barlow, a nagłówki używają Barlow Condensed. Oba fonty są ładowane globalnie i skonfigurowane jako `plain-family` oraz `brand-family` w typografii Angular Material. Retro zachowuje dotychczasowe fonty i paletę przez własne aliasy tokenów.
 - Nagłówki stron oznaczać jako `h1.page-title`, tytuły sekcji jako `h2`/`mat-card-title`.
 - Używać ról typograficznych Material i jednostek względnych; unikać lokalnych fontów i ręcznych rozmiarów bez potrzeby.
 - `Press Start 2P` jest zarezerwowany dla motywu retro.
@@ -53,7 +58,7 @@ Istniejące aliasy aplikacji mapują te role na `--bg-primary`, `--bg-secondary`
 - Dla tabel z definicjami kolumn, sortowaniem lub sticky columns używać `mat-table`.
 - Dla prostych list plików wystarczy semantyczna tabela HTML wewnątrz `mat-card`.
 - Na małych ekranach szerokie tabele przewijać poziomo w lokalnym kontenerze; nie zmniejszać całej strony, by zmieścić kolumny. Zachować czytelne nagłówki i cel dotyku dla akcji.
-- Reguły `.ag-theme-material` są globalne, bo ag-Grid renderuje poza enkapsulacją komponentu. Nie przenosić ich do SCSS widoków.
+- Reguły `.ag-theme-material` są globalne, bo ag-Grid renderuje poza enkapsulacją komponentu. Kolory tła, tekstu, nagłówków, obramowania, hover, zaznaczenia i focusu korzystają z tych samych tokenów Material. Nie przenosić ich do SCSS widoków.
 
 ## Ładowanie, pusty wynik i błąd
 
