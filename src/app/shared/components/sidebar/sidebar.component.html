@@ -124,23 +124,16 @@
     <a routerLink="/past-picks" routerLinkActive="active" class="nav-item">
       <span>Past #1 Overall Picks</span>
     </a>
-    @if (canAccessSynergy()) {
-      <span class="section-label">Simkowe SYNERGY</span>
-      <a routerLink="/advanced-stats" routerLinkActive="active" class="nav-item">
-        <span>Statystyki sumy</span>
-      </a>
-      <a routerLink="/advanced-statsp" routerLinkActive="active" class="nav-item">
-        <span>Statystyki per game</span>
-      </a>
-      <a routerLink="/compare-stats" routerLinkActive="active" class="nav-item">
-        <span>Porownaj statystyki graczy</span>
-      </a>
-      <a routerLink="/scorers-ranking" routerLinkActive="active" class="nav-item">
-        <span>Ranking scorerow</span>
-      </a>
-      <a routerLink="/trade-machine" routerLinkActive="active" class="nav-item">
-        <span>Trade Machine v 1.0</span>
-      </a>
-    }
+	@if (canAccessSynergy()) {
+	  <span class="section-label">Dodatki</span>
+	
+	  <a
+	    routerLink="/trade-machine"
+	    routerLinkActive="active"
+	    class="nav-item"
+	  >
+	    <span>Trade Machine</span>
+	  </a>
+	}
   </div>
 </nav>

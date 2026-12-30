@@ -401,38 +401,7 @@ export const routes: Routes = [
             m => m.PastPicksComponent,
           ),
       },
-      // ── SIMKOWE SYNERGY ──
-      {
-        path: 'advanced-stats',
-        loadComponent: () =>
-          import('./features/synergy/advanced-stats/advanced-stats.component').then(
-            m => m.AdvancedStatsComponent,
-          ),
-      },
-      {
-        path: 'advanced-statsp',
-        canActivate: [synergyGuard],
-        loadComponent: () =>
-          import('./features/synergy/advanced-statsp/advanced-statsp.component').then(
-            m => m.AdvancedStatspComponent,
-          ),
-      },
-      {
-        path: 'compare-stats',
-        canActivate: [synergyGuard],
-        loadComponent: () =>
-          import('./features/synergy/compare-stats/compare-stats.component').then(
-            m => m.CompareStatsComponent,
-          ),
-      },
-      {
-        path: 'scorers-ranking',
-        canActivate: [synergyGuard],
-        loadComponent: () =>
-          import('./features/synergy/scorers-ranking/scorers-ranking.component').then(
-            m => m.ScorersRankingComponent,
-          ),
-      },
+		//DODATKI
       {
         path: 'trade-machine',
         canActivate: [synergyGuard],
