@@ -38,7 +38,7 @@ export class LoginComponent {
         if (response.mustChangePassword) {
           this.router.navigate(['/change-password']);
         } else {
-          this.router.navigate(['/teams']);
+          this.router.navigate(['/home']);
         }
       },
       error: err => {

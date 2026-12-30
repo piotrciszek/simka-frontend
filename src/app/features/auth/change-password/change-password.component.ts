@@ -49,7 +49,7 @@ export class ChangePasswordComponent {
     this.authService.changePassword(this.currentPassword(), this.newPassword()).subscribe({
       next: () => {
         this.success.set('Hasło zostało zmienione!');
-        setTimeout(() => this.router.navigate(['/teams']), 1500);
+        setTimeout(() => this.router.navigate(['/home']), 1500);
       },
       error: err => {
         this.error.set(err.error?.message || 'Błąd zmiany hasła');
