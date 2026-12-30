@@ -8,13 +8,9 @@ import { NavLink, NavMenu } from '../../../core/constants/nav.model';
 import { AuthService } from '../../../core/services/auth.service';
 import { PlayoffService } from '../../../core/services/playoff.service';
 
-interface SidebarMenu extends NavMenu {
-  icon: string;
-}
-
 interface SidebarMenus {
-  desktop: SidebarMenu[];
-  mobile: SidebarMenu[];
+  desktop: NavMenu[];
+  mobile: NavMenu[];
 }
 
 @Component({
@@ -104,30 +100,25 @@ export class SidebarComponent {
 
     const menus: SidebarMenus = {
       desktop: [
-        { key: 'home', label: 'Start', icon: 'home', links: home },
-        { key: 'management', label: 'Zarządzanie', icon: 'sports_basketball', links: management },
-        { key: 'teams', label: 'Drużyny', icon: 'groups', links: team },
-        { key: 'files', label: 'Pliki', icon: 'folder', links: files },
-        { key: 'season', label: 'Sezon', icon: 'event', links: [...season, ...playoffs] },
-        { key: 'history', label: 'Historia', icon: 'history', links: history },
-        ...(synergy.length
-          ? [{ key: 'synergy', label: 'Synergy', icon: 'insights', links: synergy }]
-          : []),
-        ...(admin.length
-          ? [{ key: 'admin', label: 'Admin', icon: 'admin_panel_settings', links: admin }]
-          : []),
+        { key: 'home', label: 'Start', links: home },
+        { key: 'management', label: 'Zarządzanie', links: management },
+        { key: 'teams', label: 'Drużyny', links: team },
+        { key: 'files', label: 'Pliki', links: files },
+        { key: 'season', label: 'Sezon', links: [...season, ...playoffs] },
+        { key: 'history', label: 'Historia', links: history },
+        ...(synergy.length ? [{ key: 'synergy', label: 'Synergy', links: synergy }] : []),
+        ...(admin.length ? [{ key: 'admin', label: 'Admin', links: admin }] : []),
       ],
       mobile: [
-        { key: 'home', label: 'Start', icon: 'home', links: home },
+        { key: 'home', label: 'Start', links: home },
         {
           key: 'management',
           label: 'Zespół',
-          icon: 'groups',
           links: [...management, ...team],
         },
-        { key: 'season', label: 'Sezon', icon: 'event', links: [...season, ...playoffs] },
-        { key: 'history', label: 'Historia', icon: 'history', links: history },
-        { key: 'more', label: 'Więcej', icon: 'apps', links: more },
+        { key: 'season', label: 'Sezon', links: [...season, ...playoffs] },
+        { key: 'history', label: 'Historia', links: history },
+        { key: 'more', label: 'Więcej', links: more },
       ],
     };
     return menus;

@@ -19,15 +19,6 @@
   color: var(--text-primary);
   gap: 0.3rem;
 
-  mat-icon {
-    color: var(--accent);
-  }
-
-  .menu-arrow {
-    margin-left: -0.25rem;
-    margin-right: -0.25rem;
-  }
-
   &.active {
     color: var(--mat-sys-primary);
     background: color-mix(in srgb, var(--mat-sys-primary) 12%, transparent);
@@ -74,10 +65,7 @@
 
     mat-icon {
       margin: 0;
-    }
-
-    .menu-arrow {
-      display: none;
+      color: var(--accent);
     }
   }
 }

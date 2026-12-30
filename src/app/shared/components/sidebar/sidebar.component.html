@@ -1,44 +1,80 @@
 <nav class="navigation desktop-navigation" aria-label="Nawigacja główna">
   @for (menu of menus().desktop; track menu.key) {
-    <button
-      mat-button
-      class="navigation-trigger"
-      [class.active]="isActive(menu.links)"
-      [matMenuTriggerFor]="desktopMenu"
-      [attr.aria-label]="menu.label"
-    >
-      <mat-icon>{{ menu.icon }}</mat-icon>
-      <span>{{ menu.label }}</span>
-      <mat-icon class="menu-arrow">expand_more</mat-icon>
-    </button>
-    <mat-menu #desktopMenu="matMenu">
-      @for (link of menu.links; track link.route) {
-        <a mat-menu-item [routerLink]="link.route" routerLinkActive="current-route" ariaCurrentWhenActive="page">
-          {{ link.label }}
-        </a>
-      }
-    </mat-menu>
+    @if (menu.key === 'home') {
+      <a
+        mat-button
+        class="navigation-trigger"
+        [routerLink]="menu.links[0].route"
+        routerLinkActive="active"
+        [attr.aria-label]="menu.label"
+        ariaCurrentWhenActive="page"
+      >
+        {{ menu.label }}
+      </a>
+    } @else {
+      <button
+        mat-button
+        class="navigation-trigger"
+        [class.active]="isActive(menu.links)"
+        [matMenuTriggerFor]="desktopMenu"
+        [attr.aria-label]="menu.label"
+      >
+        <span>{{ menu.label }}</span>
+      </button>
+      <mat-menu #desktopMenu="matMenu">
+        @for (link of menu.links; track link.route) {
+          <a
+            mat-menu-item
+            [routerLink]="link.route"
+            routerLinkActive="current-route"
+            ariaCurrentWhenActive="page"
+          >
+            {{ link.label }}
+          </a>
+        }
+      </mat-menu>
+    }
   }
 </nav>
 
 <nav class="navigation mobile-navigation" aria-label="Nawigacja mobilna">
   @for (menu of menus().mobile; track menu.key) {
-    <button
-      mat-button
-      class="navigation-trigger"
-      [class.active]="isActive(menu.links)"
-      [matMenuTriggerFor]="mobileMenu"
-      [attr.aria-label]="menu.label"
-    >
-      <mat-icon>{{ menu.icon }}</mat-icon>
-      <span>{{ menu.label }}</span>
-    </button>
-    <mat-menu #mobileMenu="matMenu">
-      @for (link of menu.links; track link.route) {
-        <a mat-menu-item [routerLink]="link.route" routerLinkActive="current-route" ariaCurrentWhenActive="page">
-          {{ link.label }}
-        </a>
-      }
-    </mat-menu>
+    @if (menu.key === 'home') {
+      <a
+        mat-button
+        class="navigation-trigger"
+        [routerLink]="menu.links[0].route"
+        routerLinkActive="active"
+        [attr.aria-label]="menu.label"
+        ariaCurrentWhenActive="page"
+      >
+        {{ menu.label }}
+      </a>
+    } @else {
+      <button
+        mat-button
+        class="navigation-trigger"
+        [class.active]="isActive(menu.links)"
+        [matMenuTriggerFor]="mobileMenu"
+        [attr.aria-label]="menu.label"
+      >
+        @if (menu.key === 'more') {
+          <mat-icon aria-hidden="true">more_horiz</mat-icon>
+        }
+        <span>{{ menu.label }}</span>
+      </button>
+      <mat-menu #mobileMenu="matMenu">
+        @for (link of menu.links; track link.route) {
+          <a
+            mat-menu-item
+            [routerLink]="link.route"
+            routerLinkActive="current-route"
+            ariaCurrentWhenActive="page"
+          >
+            {{ link.label }}
+          </a>
+        }
+      </mat-menu>
+    }
   }
 </nav>

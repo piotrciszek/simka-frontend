@@ -22,4 +22,29 @@ describe('SidebarComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('should show only the more icon in mobile navigation', () => {
+    fixture.detectChanges();
+
+    const icons = fixture.nativeElement.querySelectorAll('mat-icon');
+
+    expect(icons.length).toBe(1);
+    expect(icons[0].textContent.trim()).toBe('more_horiz');
+    expect(fixture.nativeElement.querySelector('.desktop-navigation mat-icon')).toBeNull();
+  });
+
+  it('should make Start a direct home link on desktop and mobile', () => {
+    fixture.detectChanges();
+
+    expect(
+      fixture.nativeElement
+        .querySelector('.desktop-navigation a.navigation-trigger')
+        ?.getAttribute('href'),
+    ).toBe('/home');
+    expect(
+      fixture.nativeElement
+        .querySelector('.mobile-navigation a.navigation-trigger')
+        ?.getAttribute('href'),
+    ).toBe('/home');
+  });
 });
