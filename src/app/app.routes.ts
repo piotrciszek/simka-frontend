@@ -196,7 +196,7 @@ export const routes: Routes = [
         loadComponent: () => import('./features/home/home.component').then(m => m.HomeComponent),
       },
       {
-        path: 'tactics',
+        path: 'team-tactics',
         loadComponent: () =>
           import('./features/tactics/tactics.component').then(m => m.TacticsComponent),
       },
