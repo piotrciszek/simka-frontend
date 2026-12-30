@@ -52,12 +52,12 @@
   text-transform: uppercase;
 
   &.role-admin {
-    background: rgba(255, 109, 0, 0.2);
-    color: var(--accent);
+    background: color-mix(in srgb, var(--sb-warning) 18%, transparent);
+    color: var(--sb-warning);
   }
   &.role-komisz {
-    background: rgba(0, 188, 212, 0.2);
-    color: #00bcd4;
+    background: color-mix(in srgb, var(--sb-info) 18%, transparent);
+    color: var(--sb-info);
   }
   &.role-user {
     background: var(--border);
@@ -90,7 +90,7 @@
   margin-bottom: 1rem;
 
   &.alert-error {
-    background: rgba(244, 67, 54, 0.15);
+    background: color-mix(in srgb, var(--error) 14%, transparent);
     color: var(--error);
     border: 1px solid var(--error);
   }
@@ -100,7 +100,7 @@
 .dialog-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.6);
+  background: color-mix(in srgb, var(--mat-sys-scrim) 60%, transparent);
   display: flex;
   align-items: center;
   justify-content: center;

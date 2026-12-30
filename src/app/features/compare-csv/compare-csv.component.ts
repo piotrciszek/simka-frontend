@@ -145,7 +145,7 @@ export class CompareCsvComponent implements OnInit {
           const val = params.data?.[skill]?.new ?? params.data?.[skill]?.old ?? '';
           const delta = params.data?.[skill]?.delta;
           if (delta === null || delta === undefined || delta === 0) return `${val}`;
-          const color = delta > 0 ? '#2e7d32' : '#c62828';
+          const color = delta > 0 ? 'var(--sb-success)' : 'var(--mat-sys-error)';
           return `<span>${val} <small style="color:${color}">${delta > 0 ? '+' : ''}${delta}</small></span>`;
         },
       })),

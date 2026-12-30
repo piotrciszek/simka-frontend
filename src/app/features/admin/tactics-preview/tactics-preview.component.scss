@@ -38,8 +38,8 @@
   font-size: 0.85rem;
 
   &--injured {
-    border-color: #f44336;
-    color: #f44336;
+    border-color: var(--error);
+    color: var(--error);
   }
 }
 
@@ -79,9 +79,9 @@
   margin-bottom: 1rem;
 
   &.alert-error {
-    background: rgba(244, 67, 54, 0.15);
-    color: #f44336;
-    border: 1px solid #f44336;
+    background: color-mix(in srgb, var(--error) 14%, transparent);
+    color: var(--error);
+    border: 1px solid var(--error);
   }
 }
 

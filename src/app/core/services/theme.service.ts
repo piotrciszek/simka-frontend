@@ -29,7 +29,13 @@ export class ThemeService {
   }
 
   private applyTheme(theme: Theme): void {
+    const root = document.documentElement;
     const body = document.body;
+
+    root.classList.remove('theme-dark', 'theme-light', 'theme-retro');
+    root.classList.add(`theme-${theme}`);
+    root.style.colorScheme = theme === 'light' ? 'light' : 'dark';
+
     body.classList.remove('theme-dark', 'theme-light', 'theme-retro');
     body.classList.add(`theme-${theme}`);
   }

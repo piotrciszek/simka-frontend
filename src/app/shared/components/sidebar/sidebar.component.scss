@@ -59,7 +59,7 @@
     padding: 0 0 env(safe-area-inset-bottom);
     border-top: 1px solid var(--border);
     border-bottom: 0;
-    box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.12);
+    box-shadow: 0 -4px 16px color-mix(in srgb, var(--mat-sys-shadow) 12%, transparent);
   }
 
   .navigation-trigger {

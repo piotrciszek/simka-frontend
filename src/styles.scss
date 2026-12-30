@@ -1,114 +1,172 @@
-// Include theming for Angular Material with `mat.theme()`.
-// This Sass mixin will define CSS variables that are used for styling Angular Material
-// components according to the Material 3 design spec.
-// Learn more about theming and how to use it for your application's
-// custom components at https://material.angular.dev/guide/theming
 @use '@angular/material' as mat;
-@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&family=Press+Start+2P&display=swap');
 
 html {
   height: 100%;
   overflow: hidden;
+  color-scheme: light dark;
+
   @include mat.theme(
     (
       color: (
-        theme-type: light,
+        theme-type: color-scheme,
         primary: mat.$orange-palette,
         tertiary: mat.$orange-palette,
       ),
-      typography: Roboto,
+      typography: (
+        plain-family: 'Barlow, sans-serif',
+        brand-family: 'Barlow Condensed, sans-serif',
+      ),
       density: -5,
     )
   );
+
+  @include mat.theme-overrides(
+    (
+      background: light-dark(#eef1f6, #0f1a2e),
+      error: light-dark(#b3261e, #ffb4ab),
+      error-container: light-dark(#f9dedc, #690005),
+      inverse-on-surface: light-dark(#f2f5fa, #14213d),
+      inverse-primary: light-dark(#ffb68c, #b84700),
+      inverse-surface: light-dark(#14213d, #f2f5fa),
+      on-background: light-dark(#14213d, #f2f5fa),
+      on-error: light-dark(#ffffff, #690005),
+      on-error-container: light-dark(#410e0b, #ffdad6),
+      on-primary: light-dark(#ffffff, #1c0d02),
+      on-primary-container: light-dark(#431b08, #ffe9dd),
+      on-secondary: light-dark(#ffffff, #0f1a2e),
+      on-secondary-container: light-dark(#14213d, #e6edf8),
+      on-surface: light-dark(#14213d, #f2f5fa),
+      on-surface-variant: light-dark(#4d5b75, #a9b6cc),
+      on-tertiary: light-dark(#ffffff, #1c1600),
+      on-tertiary-container: light-dark(#302400, #fff0c2),
+      outline: light-dark(#4d5b75, #a9b6cc),
+      outline-variant: light-dark(#d5dce8, #2c3d5e),
+      primary: light-dark(#b84700, #ff8a3d),
+      primary-container: light-dark(#f7d8c5, #65300f),
+      secondary: light-dark(#4d5b75, #a9b6cc),
+      secondary-container: light-dark(#dce7f5, #263b5c),
+      tertiary: light-dark(#7a5c00, #ffd166),
+      tertiary-container: light-dark(#fff0c2, #493600),
+      surface: light-dark(#eef1f6, #0f1a2e),
+      surface-bright: light-dark(#ffffff, #263654),
+      surface-container: light-dark(#ffffff, #18263f),
+      surface-container-high: light-dark(#ffffff, #18263f),
+      surface-container-highest: light-dark(#ffffff, #18263f),
+      surface-container-low: light-dark(#ffffff, #18263f),
+      surface-container-lowest: light-dark(#ffffff, #18263f),
+      surface-dim: light-dark(#d5dce8, #0f1a2e),
+      surface-tint: light-dark(#b84700, #ff8a3d),
+      surface-variant: light-dark(#d5dce8, #2c3d5e),
+    )
+  );
+
+  --sb-court: light-dark(#f4e3cc, #1f3357);
+  --sb-warning: light-dark(#7a5c00, #ffd166);
+  --sb-success: light-dark(#1b6e3a, #7fd18b);
+  --sb-info: light-dark(#1d5fb4, #8ab8ff);
+
+  --bg-primary: var(--mat-sys-surface);
+  --bg-secondary: var(--mat-sys-surface-container);
+  --bg-card: var(--mat-sys-surface-container-low);
+  --surface: var(--mat-sys-surface);
+  --text-primary: var(--mat-sys-on-surface);
+  --text-secondary: var(--mat-sys-on-surface-variant);
+  --accent: var(--mat-sys-primary);
+  --accent-hover: color-mix(in srgb, var(--mat-sys-primary) 86%, var(--mat-sys-on-surface));
+  --border: var(--mat-sys-outline-variant);
+  --error: var(--mat-sys-error);
+  --success: var(--sb-success);
+  --warning: var(--sb-warning);
+  --info: var(--sb-info);
+
+  --button-surface: var(--mat-sys-primary-container);
+  --button-label: var(--mat-sys-on-primary-container);
+  --button-ripple: color-mix(in srgb, var(--mat-sys-on-primary) 12%, transparent);
+  --button-disabled-surface: var(--mat-sys-surface-container-high);
+  --button-disabled-label: var(--mat-sys-on-surface-variant);
+  --button-primary-border: var(--mat-sys-primary);
+  --button-secondary-surface: var(--mat-sys-surface);
+  --button-secondary-label: var(--mat-sys-on-surface);
+  --button-secondary-border: var(--mat-sys-outline);
+  --button-secondary-ripple: color-mix(in srgb, var(--mat-sys-primary) 12%, transparent);
+  --button-text-label: var(--mat-sys-primary);
 }
 
 body {
-  color-scheme: light;
-  background-color: var(--mat-sys-surface);
-  color: var(--mat-sys-on-surface);
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
   font: var(--mat-sys-body-medium);
   margin: 0;
   height: 100%;
   overflow: hidden;
 }
 
-// ================================
-// DARK THEME
-// ================================
-.theme-dark {
-  @include mat.theme(
-    (
-      color: (
-        theme-type: dark,
-        primary: mat.$orange-palette,
-        tertiary: mat.$orange-palette,
-      ),
-    )
-  );
+html.theme-light h1,
+html.theme-light h2,
+html.theme-light h3,
+html.theme-light h4,
+html.theme-light h5,
+html.theme-light h6,
+html.theme-dark h1,
+html.theme-dark h2,
+html.theme-dark h3,
+html.theme-dark h4,
+html.theme-dark h5,
+html.theme-dark h6 {
+  font-family: 'Barlow Condensed', sans-serif;
 }
 
-// ================================
-// LIGHT THEME
-// ================================
-.theme-light {
-  @include mat.theme(
-    (
-      color: (
-        theme-type: light,
-        primary: mat.$orange-palette,
-        tertiary: mat.$orange-palette,
-      ),
-    )
-  );
-}
-
-.theme-light,
-.theme-dark {
-  --bg-primary: var(--mat-sys-surface);
-  --bg-secondary: var(--mat-sys-surface-container);
-  --bg-card: var(--mat-sys-surface-container-low);
-  --text-primary: var(--mat-sys-on-surface);
-  --text-secondary: var(--mat-sys-on-surface-variant);
-  --accent: var(--mat-sys-primary);
-  --border: var(--mat-sys-outline-variant);
-  --error: var(--mat-sys-error);
-  background-color: var(--bg-primary);
-  color: var(--text-primary);
-}
-
-.theme-light {
-  --success: #388e3c;
-}
-
-.theme-dark {
-  --success: #81c784;
-}
-
-// ================================
-// RETRO THEME
-// ================================
-.theme-retro {
-  color-scheme: dark;
+html.theme-retro {
+  --mat-sys-body-large: 400 1rem / 1.5rem Roboto, sans-serif;
+  --mat-sys-body-medium: 400 0.875rem / 1.25rem Roboto, sans-serif;
+  --mat-sys-body-small: 400 0.75rem / 1rem Roboto, sans-serif;
+  --mat-sys-display-large: 400 3.562rem / 4rem Roboto, sans-serif;
+  --mat-sys-display-medium: 400 2.812rem / 3.25rem Roboto, sans-serif;
+  --mat-sys-display-small: 400 2.25rem / 2.75rem Roboto, sans-serif;
+  --mat-sys-headline-large: 400 2rem / 2.5rem Roboto, sans-serif;
+  --mat-sys-headline-medium: 400 1.75rem / 2.25rem Roboto, sans-serif;
+  --mat-sys-headline-small: 400 1.5rem / 2rem Roboto, sans-serif;
+  --mat-sys-label-large: 500 0.875rem / 1.25rem Roboto, sans-serif;
+  --mat-sys-label-medium: 500 0.75rem / 1rem Roboto, sans-serif;
+  --mat-sys-label-small: 500 0.688rem / 1rem Roboto, sans-serif;
+  --mat-sys-title-large: 400 1.375rem / 1.75rem Roboto, sans-serif;
+  --mat-sys-title-medium: 500 1rem / 1.5rem Roboto, sans-serif;
+  --mat-sys-title-small: 500 0.875rem / 1.25rem Roboto, sans-serif;
   --mat-dialog-container-color: #383838;
   --mat-dialog-subhead-color: #ffc800;
   --mat-dialog-supporting-text-color: #ffc800;
   --bg-primary: #0a0a0a;
   --bg-secondary: #111111;
   --bg-card: #1a1a1a;
+  --surface: var(--bg-primary);
   --text-primary: #ffc800;
   --text-secondary: #ff5000;
   --accent: #ffc800;
+  --accent-hover: #ff5000;
   --border: #ffc800;
   --error: #ff5000;
   --success: #00ff88;
+  --warning: #ff5000;
+  --info: #00ffff;
+  --sb-warning: var(--warning);
+  --sb-success: var(--success);
+  --sb-info: var(--info);
+  --mat-sys-primary: var(--accent);
+  --mat-sys-on-primary: #000000;
+  --mat-sys-primary-container: var(--warning);
+  --mat-sys-on-primary-container: #ffffff;
+  --mat-sys-error: var(--error);
+  color-scheme: dark;
+}
 
-  background-color: var(--bg-primary);
+html.theme-retro body {
   color: var(--text-primary);
   font-family: 'Press Start 2P', monospace;
 }
 
-.theme-light,
-.theme-dark {
+html.theme-light,
+html.theme-dark {
   .mat-mdc-raised-button:not(.mat-accent):not(.mat-warn),
   .mat-mdc-unelevated-button:not(.mat-accent):not(.mat-warn) {
     --mat-button-protected-container-color: var(--button-surface);
@@ -147,38 +205,7 @@ body {
   .mat-mdc-button {
     border-radius: 10px;
   }
-}
 
-.theme-light {
-  --button-surface: var(--mat-sys-primary-container);
-  --button-label: var(--mat-sys-on-primary-container);
-  --button-ripple: color-mix(in srgb, var(--mat-sys-on-primary) 12%, transparent);
-  --button-disabled-surface: var(--mat-sys-surface-container-high);
-  --button-disabled-label: var(--mat-sys-on-surface-variant);
-  --button-primary-border: var(--mat-sys-primary);
-  --button-secondary-surface: var(--mat-sys-surface);
-  --button-secondary-label: var(--mat-sys-on-surface);
-  --button-secondary-border: var(--mat-sys-outline);
-  --button-secondary-ripple: color-mix(in srgb, var(--mat-sys-primary) 12%, transparent);
-  --button-text-label: var(--mat-sys-primary);
-}
-
-.theme-dark {
-  --button-surface: var(--mat-sys-primary-container);
-  --button-label: var(--mat-sys-on-primary-container);
-  --button-ripple: color-mix(in srgb, var(--mat-sys-on-primary) 12%, transparent);
-  --button-disabled-surface: var(--mat-sys-surface-container-high);
-  --button-disabled-label: var(--mat-sys-on-surface-variant);
-  --button-primary-border: var(--mat-sys-primary);
-  --button-secondary-surface: var(--mat-sys-surface);
-  --button-secondary-label: var(--mat-sys-on-surface);
-  --button-secondary-border: var(--mat-sys-outline);
-  --button-secondary-ripple: color-mix(in srgb, var(--mat-sys-primary) 12%, transparent);
-  --button-text-label: var(--mat-sys-primary);
-}
-
-.theme-light,
-.theme-dark {
   button mat-icon,
   a.nav-item mat-icon,
   a.contact-link mat-icon,
@@ -193,10 +220,82 @@ body .mat-mdc-menu-item.current-route {
   color: var(--mat-sys-primary);
 }
 
-// ================================
-// AG-GRID — globalne style (poza enkapsulacją Angular)
-// ================================
-.ag-theme-material {
+html.theme-light .ag-theme-material,
+html.theme-dark .ag-theme-material {
+  --ag-material-primary-color: var(--mat-sys-primary);
+  --ag-material-accent-color: var(--mat-sys-secondary);
+  --ag-background-color: var(--mat-sys-surface);
+  --ag-foreground-color: var(--mat-sys-on-surface);
+  --ag-secondary-foreground-color: var(--mat-sys-on-surface-variant);
+  --ag-disabled-foreground-color: color-mix(in srgb, var(--mat-sys-on-surface) 38%, transparent);
+  --ag-data-color: var(--mat-sys-on-surface);
+  --ag-header-background-color: var(--mat-sys-surface-container);
+  --ag-header-foreground-color: var(--mat-sys-on-surface);
+  --ag-tooltip-background-color: var(--mat-sys-surface-container-high);
+  --ag-subheader-background-color: var(--mat-sys-surface-container-low);
+  --ag-subheader-toolbar-background-color: var(--mat-sys-surface-container-low);
+  --ag-header-cell-hover-background-color: color-mix(
+    in srgb,
+    var(--mat-sys-primary) 8%,
+    var(--mat-sys-surface-container)
+  );
+  --ag-chip-background-color: var(--mat-sys-secondary-container);
+  --ag-border-color: var(--mat-sys-outline-variant);
+  --ag-odd-row-background-color: var(--mat-sys-surface-container-low);
+  --ag-row-hover-color: color-mix(in srgb, var(--mat-sys-primary) 8%, transparent);
+  --ag-column-hover-color: color-mix(in srgb, var(--mat-sys-primary) 5%, transparent);
+  --ag-selected-row-background-color: var(--mat-sys-secondary-container);
+  --ag-range-selection-background-color: color-mix(
+    in srgb,
+    var(--mat-sys-primary) 10%,
+    transparent
+  );
+  --ag-range-selection-background-color-2: color-mix(
+    in srgb,
+    var(--mat-sys-primary) 19%,
+    transparent
+  );
+  --ag-range-selection-background-color-3: color-mix(
+    in srgb,
+    var(--mat-sys-primary) 27%,
+    transparent
+  );
+  --ag-range-selection-background-color-4: color-mix(
+    in srgb,
+    var(--mat-sys-primary) 34%,
+    transparent
+  );
+  --ag-range-selection-highlight-color: var(--mat-sys-primary-container);
+  --ag-checkbox-unchecked-color: var(--mat-sys-outline);
+  --ag-input-focus-border-color: var(--mat-sys-primary);
+  --ag-input-border-color: var(--mat-sys-outline);
+  --ag-input-focus-box-shadow: 0 0 0 3px color-mix(in srgb, var(--mat-sys-primary) 25%, transparent);
+  --ag-checkbox-checked-color: var(--mat-sys-primary);
+  --ag-value-change-value-highlight-background-color: var(--sb-info);
+  --ag-icon-button-hover-background-color: color-mix(
+    in srgb,
+    var(--mat-sys-primary) 8%,
+    transparent
+  );
+  --ag-control-panel-background-color: var(--mat-sys-surface-container);
+  --ag-panel-background-color: var(--mat-sys-surface-container);
+  --ag-menu-background-color: var(--mat-sys-surface-container-high);
+  --ag-filter-panel-apply-button-color: var(--mat-sys-primary);
+  --ag-column-panel-apply-button-color: var(--mat-sys-primary);
+  --ag-range-selection-border-color: var(--mat-sys-primary);
+  --ag-advanced-filter-join-pill-color: var(--sb-info);
+  --ag-advanced-filter-column-pill-color: var(--sb-success);
+  --ag-advanced-filter-option-pill-color: var(--sb-warning);
+  --ag-advanced-filter-value-pill-color: var(--mat-sys-primary-container);
+  --ag-find-match-color: var(--mat-sys-on-primary-container);
+  --ag-find-match-background-color: var(--mat-sys-primary-container);
+  --ag-find-active-match-color: var(--mat-sys-on-secondary-container);
+  --ag-find-active-match-background-color: var(--mat-sys-secondary-container);
+  --ag-invalid-color: var(--mat-sys-error);
+  --ag-note-indicator-color: var(--sb-info);
+  --ag-font-family: 'Barlow', sans-serif;
+  --ag-card-shadow: var(--mat-sys-level2);
+
   .ag-cell {
     font-size: 10px;
   }
@@ -206,15 +305,15 @@ body .mat-mdc-menu-item.current-route {
   }
 
   .row-added {
-    background-color: #f1f8e9 !important;
+    background-color: color-mix(in srgb, var(--sb-success) 14%, transparent) !important;
   }
 
   .row-removed {
-    background-color: #fff8f8 !important;
+    background-color: color-mix(in srgb, var(--mat-sys-error) 10%, transparent) !important;
     opacity: 0.75;
   }
 
   .row-changed {
-    background-color: #fffde7 !important;
+    background-color: color-mix(in srgb, var(--sb-warning) 14%, transparent) !important;
   }
 }

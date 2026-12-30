@@ -40,7 +40,7 @@
 }
 
 .badge-active {
-  background: rgba(76, 175, 80, 0.2);
+  background: color-mix(in srgb, var(--sb-success) 20%, transparent);
   color: var(--success);
   padding: 0.2rem 0.6rem;
   border-radius: 20px;
@@ -68,7 +68,7 @@
   margin-bottom: 1rem;
 
   &.alert-error {
-    background: rgba(244, 67, 54, 0.15);
+    background: color-mix(in srgb, var(--error) 14%, transparent);
     color: var(--error);
     border: 1px solid var(--error);
   }

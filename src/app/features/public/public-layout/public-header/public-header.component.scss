@@ -78,7 +78,7 @@
   border: 1px solid var(--border);
   border-radius: 4px;
   min-width: 200px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--mat-sys-level3);
   z-index: 200;
 }
 
@@ -116,7 +116,7 @@
 
   &:hover {
     background: var(--accent);
-    color: white;
+    color: var(--mat-sys-on-primary);
   }
 
   .login-icon {
