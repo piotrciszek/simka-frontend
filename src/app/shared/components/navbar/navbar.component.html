@@ -1,14 +1,7 @@
 <header class="navbar">
-  <div class="navbar-brand">
-    @if (isMobile()) {
-      <button mat-icon-button (click)="menuToggle.emit()">
-        <mat-icon>menu</mat-icon>
-      </button>
-    }
-    <div class="brand-text">
-      <span class="brand-name">SimBasket</span>
-    </div>
-  </div>
+  <a class="navbar-brand" routerLink="/home" aria-label="SimBasket — strona główna">
+    <span class="brand-name">SimBasket</span>
+  </a>
 
   <div class="navbar-actions">
     <button
@@ -34,6 +27,7 @@
       class="user-info"
       aria-label="Menu użytkownika"
     >
+      <mat-icon>account_circle</mat-icon>
       <span>{{ authService.getCurrentUser()?.username }}</span>
       <mat-icon class="menu-indicator">expand_more</mat-icon>
     </button>
@@ -47,12 +41,11 @@
         <mat-icon>email</mat-icon>
         <span>Ustaw e-mail</span>
       </button>
+      <button mat-menu-item (click)="logout()">
+        <mat-icon>logout</mat-icon>
+        <span>Wyloguj się</span>
+      </button>
     </mat-menu>
-
-    <!-- Wyloguj -->
-    <button mat-icon-button (click)="logout()" title="Wyloguj">
-      <mat-icon>logout</mat-icon>
-    </button>
   </div>
 </header>
 
