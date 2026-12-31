@@ -36,6 +36,20 @@ describe('PublicHeaderComponent', () => {
     expect(logo.getAttribute('title')).toBe('Strona główna');
   });
 
+  it('should keep the theme control beside the login action', () => {
+    fixture.detectChanges();
+
+    const actions = fixture.nativeElement.querySelector('.header-actions') as HTMLElement;
+    const themeButton = actions.querySelector('.theme-trigger');
+    const loginLink = actions.querySelector('.login-btn');
+
+    expect(themeButton).not.toBeNull();
+    expect(loginLink).not.toBeNull();
+    expect(
+      themeButton!.compareDocumentPosition(loginLink!) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
   it('should retain the existing navigation menus for mobile', () => {
     expect(component.menus().map(menu => menu.label)).toEqual([
       'Roster',

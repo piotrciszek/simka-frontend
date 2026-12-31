@@ -31,18 +31,23 @@
         </div>
       }
     </nav>
-    <button mat-icon-button [matMenuTriggerFor]="themeMenu" title="Zmień motyw">
-      <mat-icon>{{ currentThemeIcon }}</mat-icon>
-    </button>
-    <mat-menu #themeMenu="matMenu">
-      @for (theme of themes; track theme.value) {
-        <button mat-menu-item (click)="setTheme(theme.value)">
-          <mat-icon>{{ theme.icon }}</mat-icon>
-          <span>{{ theme.label }}</span>
-        </button>
-      }
-    </mat-menu>
     <div class="header-actions">
+      <button
+        mat-icon-button
+        class="theme-trigger"
+        [matMenuTriggerFor]="themeMenu"
+        title="Zmień motyw"
+      >
+        <mat-icon>{{ currentThemeIcon }}</mat-icon>
+      </button>
+      <mat-menu #themeMenu="matMenu">
+        @for (theme of themes; track theme.value) {
+          <button mat-menu-item (click)="setTheme(theme.value)">
+            <mat-icon>{{ theme.icon }}</mat-icon>
+            <span>{{ theme.label }}</span>
+          </button>
+        }
+      </mat-menu>
       <a routerLink="/login" class="login-btn">
         <span class="login-text">Zaloguj się</span>
         <mat-icon class="login-icon">login</mat-icon>
