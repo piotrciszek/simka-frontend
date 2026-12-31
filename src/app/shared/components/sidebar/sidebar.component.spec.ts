@@ -33,14 +33,17 @@ describe('SidebarComponent', () => {
     expect(fixture.nativeElement.querySelector('.desktop-navigation mat-icon')).toBeNull();
   });
 
-  it('should make Start a direct home link on desktop and mobile', () => {
+  it('should remove Start from desktop and keep it in mobile navigation', () => {
     fixture.detectChanges();
 
     expect(
-      fixture.nativeElement
-        .querySelector('.desktop-navigation a.navigation-trigger')
-        ?.getAttribute('href'),
-    ).toBe('/home');
+      fixture.nativeElement.querySelector('.desktop-navigation a.navigation-trigger'),
+    ).toBeNull();
+    expect(
+      [...fixture.nativeElement.querySelectorAll('.desktop-navigation .navigation-trigger')].some(
+        (trigger: HTMLElement) => trigger.textContent?.trim() === 'Start',
+      ),
+    ).toBe(false);
     expect(
       fixture.nativeElement
         .querySelector('.mobile-navigation a.navigation-trigger')

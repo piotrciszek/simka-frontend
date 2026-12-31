@@ -22,15 +22,33 @@
         <span>{{ menu.label }}</span>
       </button>
       <mat-menu #desktopMenu="matMenu">
-        @for (link of menu.links; track link.route) {
-          <a
-            mat-menu-item
-            [routerLink]="link.route"
-            routerLinkActive="current-route"
-            ariaCurrentWhenActive="page"
-          >
-            {{ link.label }}
-          </a>
+        @if (menu.groups?.length) {
+          @for (group of menu.groups; track group.label) {
+            @if (group.links.length) {
+              <div class="menu-group-label" role="heading" aria-level="3">{{ group.label }}</div>
+              @for (link of group.links; track link.route) {
+                <a
+                  mat-menu-item
+                  [routerLink]="link.route"
+                  routerLinkActive="current-route"
+                  ariaCurrentWhenActive="page"
+                >
+                  {{ link.label }}
+                </a>
+              }
+            }
+          }
+        } @else {
+          @for (link of menu.links; track link.route) {
+            <a
+              mat-menu-item
+              [routerLink]="link.route"
+              routerLinkActive="current-route"
+              ariaCurrentWhenActive="page"
+            >
+              {{ link.label }}
+            </a>
+          }
         }
       </mat-menu>
     }

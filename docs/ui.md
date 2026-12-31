@@ -39,6 +39,11 @@ Aliasami zgodności są `--bg-primary`, `--bg-secondary`, `--bg-card`, `--surfac
 - Powłoka zajmuje `100dvh`; przewija się `.main-content`, a nie cała strona.
 - Na desktopie nagłówek ma co najmniej 60 px, a kategorie nawigacji są w osobnym pasku pod nim.
 - Nagłówek zawiera link marki, wybór motywu i menu użytkownika. Akcje konta (zmiana hasła, e-mail, wylogowanie) pozostają w menu użytkownika.
+- Logo aplikacji w chronionym navbarze prowadzi do `/home`, ma kursor pointer, tooltip i dostępne oznaczenie `aria-label="Strona główna"`. Pozycja `Home` nie jest ponownie renderowana jako osobny element desktopowego menu.
+- Desktopowy pasek kategorii chronionego layoutu używa poziomych dropdownów. Pozycje bez podgrup mają płaską listę linków; `Liga` i `Historia` mogą mieć opcjonalne nagłówki grup.
+- Nagłówki grup w dropdownach są nieklikalne, mniejsze i wyróżnione separatorem. Nie mogą pozostawać w menu, gdy cała grupa jest warunkowo ukryta.
+- Pozycje desktopowe podświetlać, gdy bieżąca trasa należy do ich linków. Używać tokenów Material i nie wpisywać kolorów na sztywno.
+- Warunkowe sekcje menu nie mogą zostawiać pustych pozycji ani osieroconych nagłówków; filtrację zachować przed renderowaniem konfiguracji.
 - Treść ma padding 1.5 rem na desktopie. Strony nie powinny tworzyć własnych pasków aplikacji ani przejmować przewijania całego dokumentu.
 
 ## Karty i powierzchnie

@@ -29,52 +29,106 @@ export class SidebarComponent {
 
   readonly menus = computed<SidebarMenus>(() => {
     const user = this.currentUser();
-    const home: NavLink[] = [{ label: 'Home', route: '/home' }];
-    const management: NavLink[] = [
+    const myTeam: NavLink[] = [
       { label: 'Taktyka', route: '/team-tactics' },
       { label: 'Rosters', route: '/rosters' },
-      { label: 'Lista GM', route: '/gm-list' },
     ];
+    const admin: NavLink[] =
+      user?.role === 'admin' || user?.role === 'komisz'
+        ? [
+            { label: 'Panel Admina', route: '/admin-panel' },
+            { label: 'Log aktywności', route: '/activity-log' },
+            { label: 'Log ustawień', route: '/tactics-log' },
+            { label: 'Day Score Generator', route: '/dsg' },
+            { label: 'Generuj statystyki', route: '/generate-stats' },
+            { label: 'Przebudowa bazy graczy', route: '/rebuild-player-db' },
+          ]
+        : [];
+    const league: NavMenu = {
+      key: 'league',
+      label: 'Liga',
+      links: [],
+      groups: [
+        {
+          label: 'Rozgrywki',
+          links: [
+            { label: 'Standings', route: '/standings' },
+            { label: 'Standings v2', route: '/standings-v2' },
+            { label: 'Schedule', route: '/schedule' },
+          ],
+        },
+        ...(this.playoffService.playoffsAvailable()
+          ? [
+              {
+                label: 'Play-offy',
+                links: [
+                  { label: 'Play-offs', route: '/playoffs' },
+                  { label: 'Play-off Leaders', route: '/playoff-leaders' },
+                ],
+              },
+            ]
+          : []),
+        {
+          label: 'Ludzie',
+          links: [{ label: 'Lista GM', route: '/gm-list' }],
+        },
+      ],
+    };
+    league.links = league.groups?.flatMap(group => group.links) ?? [];
     const team: NavLink[] = [
       { label: 'Team Rosters', route: '/team-rosters' },
       { label: 'Team Statistics', route: '/team-statistics' },
       { label: 'Salary Information', route: '/salary-info' },
       { label: 'Injury Reserve', route: '/injury-reserve' },
     ];
+    const market: NavLink[] = [
+      { label: 'Transactions', route: '/transactions' },
+      { label: 'Free Agents', route: '/free-agents' },
+      { label: 'Draft Preview', route: '/draft-preview' },
+    ];
+    const statistics: NavLink[] = [
+      { label: 'League Leaders', route: '/league-leaders' },
+      { label: 'WM Awards', route: '/wm-awards' },
+      { label: 'Porównaj atrybuty graczy', route: '/compare-attributes' },
+    ];
     const files: NavLink[] = [
       { label: 'Pliki CSV', route: '/csv-files' },
       { label: 'Porównanie CSV', route: '/csv-compare' },
-      { label: 'Porównaj atrybuty graczy', route: '/compare-attributes' },
       { label: 'Pliki PBP', route: '/pbp-files' },
       { label: 'Pliki Save', route: '/save-files' },
     ];
-    const season: NavLink[] = [
-      { label: 'Standings', route: '/standings' },
-      { label: 'Standings v2', route: '/standings-v2' },
-      { label: 'Schedule', route: '/schedule' },
-      { label: 'League Leaders', route: '/league-leaders' },
-      { label: 'WM Awards', route: '/wm-awards' },
-      { label: 'Draft Preview', route: '/draft-preview' },
-      { label: 'Transactions', route: '/transactions' },
-      { label: 'Free Agents', route: '/free-agents' },
-    ];
-    const history: NavLink[] = [
-      { label: 'Historical Team Performance', route: '/historical-team-performance' },
-      { label: 'Team Records', route: '/team-records' },
-      { label: 'All-Star Weekend Winners', route: '/allstar-winners' },
-      { label: 'Player Game Records', route: '/player-game-records' },
-      { label: 'Player Season Records', route: '/player-season-records' },
-      { label: 'Player Career Records', route: '/player-career-records' },
-      { label: 'Past Champions', route: '/past-champions' },
-      { label: 'Hall of Fame', route: '/hall-of-fame' },
-      { label: 'Past #1 Overall Picks', route: '/past-picks' },
-    ];
-    const playoffs: NavLink[] = this.playoffService.playoffsAvailable()
-      ? [
-          { label: 'Play-offs', route: '/playoffs' },
-          { label: 'Play-off Leaders', route: '/playoff-leaders' },
-        ]
-      : [];
+    const history: NavMenu = {
+      key: 'history',
+      label: 'Historia',
+      links: [],
+      groups: [
+        {
+          label: 'Drużyny',
+          links: [
+            { label: 'Historical Team Performance', route: '/historical-team-performance' },
+            { label: 'Team Records', route: '/team-records' },
+            { label: 'Past Champions', route: '/past-champions' },
+          ],
+        },
+        {
+          label: 'Rekordy graczy',
+          links: [
+            { label: 'Player Game Records', route: '/player-game-records' },
+            { label: 'Player Season Records', route: '/player-season-records' },
+            { label: 'Player Career Records', route: '/player-career-records' },
+          ],
+        },
+        {
+          label: 'Wyróżnienia',
+          links: [
+            { label: 'Hall of Fame', route: '/hall-of-fame' },
+            { label: 'All-Star Weekend Winners', route: '/allstar-winners' },
+            { label: 'Past #1 Overall Picks', route: '/past-picks' },
+          ],
+        },
+      ],
+    };
+    history.links = history.groups?.flatMap(group => group.links) ?? [];
     const synergy: NavLink[] =
       user?.role === 'admin' || user?.canAccessSynergy
         ? [
@@ -85,39 +139,66 @@ export class SidebarComponent {
             { label: 'Trade Machine', route: '/trade-machine' },
           ]
         : [];
-    const admin: NavLink[] =
-      user?.role === 'admin' || user?.role === 'komisz'
-        ? [
-            { label: 'Log ustawień', route: '/tactics-log' },
-            { label: 'Day Score Generator', route: '/dsg' },
-            { label: 'Przebudowa bazy graczy', route: '/rebuild-player-db' },
-            { label: 'Generuj statystyki', route: '/generate-stats' },
-            { label: 'Log aktywności', route: '/activity-log' },
-            { label: 'Panel Admina', route: '/admin-panel' },
-          ]
-        : [];
-    const more: NavLink[] = [...files, ...synergy, ...admin];
+    const home: NavLink[] = [{ label: 'Home', route: '/home' }];
+    const management: NavLink[] = [...myTeam, { label: 'Lista GM', route: '/gm-list' }, ...team];
+    const season: NavLink[] = [
+      { label: 'Standings', route: '/standings' },
+      { label: 'Standings v2', route: '/standings-v2' },
+      { label: 'Schedule', route: '/schedule' },
+      { label: 'League Leaders', route: '/league-leaders' },
+      { label: 'WM Awards', route: '/wm-awards' },
+      { label: 'Draft Preview', route: '/draft-preview' },
+      { label: 'Transactions', route: '/transactions' },
+      { label: 'Free Agents', route: '/free-agents' },
+    ];
+    const playoffs: NavLink[] = this.playoffService.playoffsAvailable()
+      ? [
+          { label: 'Play-offs', route: '/playoffs' },
+          { label: 'Play-off Leaders', route: '/playoff-leaders' },
+        ]
+      : [];
+    const historyLinks: NavLink[] = [
+      { label: 'Historical Team Performance', route: '/historical-team-performance' },
+      { label: 'Team Records', route: '/team-records' },
+      { label: 'All-Star Weekend Winners', route: '/allstar-winners' },
+      { label: 'Player Game Records', route: '/player-game-records' },
+      { label: 'Player Season Records', route: '/player-season-records' },
+      { label: 'Player Career Records', route: '/player-career-records' },
+      { label: 'Past Champions', route: '/past-champions' },
+      { label: 'Hall of Fame', route: '/hall-of-fame' },
+      { label: 'Past #1 Overall Picks', route: '/past-picks' },
+    ];
+    const more: NavLink[] = [
+      { label: 'Pliki CSV', route: '/csv-files' },
+      { label: 'Porównanie CSV', route: '/csv-compare' },
+      { label: 'Porównaj atrybuty graczy', route: '/compare-attributes' },
+      { label: 'Pliki PBP', route: '/pbp-files' },
+      { label: 'Pliki Save', route: '/save-files' },
+      ...synergy,
+      ...admin,
+    ];
 
     const menus: SidebarMenus = {
       desktop: [
-        { key: 'home', label: 'Start', links: home },
-        { key: 'management', label: 'Zarządzanie', links: management },
-        { key: 'teams', label: 'Drużyny', links: team },
-        { key: 'files', label: 'Pliki', links: files },
-        { key: 'season', label: 'Sezon', links: [...season, ...playoffs] },
-        { key: 'history', label: 'Historia', links: history },
-        ...(synergy.length ? [{ key: 'synergy', label: 'Synergy', links: synergy }] : []),
+        { key: 'my-team', label: 'Moja drużyna', links: myTeam },
         ...(admin.length ? [{ key: 'admin', label: 'Admin', links: admin }] : []),
+        league,
+        { key: 'teams', label: 'Drużyny', links: team },
+        { key: 'market', label: 'Rynek', links: market },
+        { key: 'statistics', label: 'Statystyki', links: statistics },
+        history,
+        { key: 'files', label: 'Pliki', links: files },
+        ...(synergy.length ? [{ key: 'synergy', label: 'Synergy', links: synergy }] : []),
       ],
       mobile: [
         { key: 'home', label: 'Start', links: home },
         {
           key: 'management',
           label: 'Zespół',
-          links: [...management, ...team],
+          links: management,
         },
         { key: 'season', label: 'Sezon', links: [...season, ...playoffs] },
-        { key: 'history', label: 'Historia', links: history },
+        { key: 'history', label: 'Historia', links: historyLinks },
         { key: 'more', label: 'Więcej', links: more },
       ],
     };
