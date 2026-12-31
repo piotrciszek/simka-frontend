@@ -1,6 +1,8 @@
 <header class="header" (click)="closeMenus()">
   <div class="header-inner">
-    <div class="logo" routerLink="/public/standings" style="cursor: pointer">SimBasket</div>
+    <a class="logo" routerLink="/html/standings" title="Strona główna" aria-label="Strona główna">
+      SimBasket
+    </a>
     <nav class="nav">
       @for (menu of menus(); track menu.key) {
         <div class="nav-item" [class.open]="isOpen(menu.key)">

@@ -21,6 +21,8 @@
   font-weight: 700;
   color: var(--accent);
   letter-spacing: 1px;
+  text-decoration: none;
+  cursor: pointer;
 }
 
 @media (max-width: 645px) {
@@ -30,7 +32,7 @@
 }
 
 .nav {
-  display: flex;
+  display: none;
   gap: 0.25rem;
   flex: 1;
 }
@@ -148,5 +150,11 @@
     .login-icon {
       display: block;
     }
+  }
+}
+
+@media (max-width: 700px) {
+  .nav {
+    display: flex;
   }
 }

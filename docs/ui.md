@@ -1,6 +1,6 @@
 # Zasady UI
 
-Dokument opisuje wspólny wygląd widoków zalogowanych. Źródłem prawdy dla kolorów są tokeny Angular Material w `src/styles.scss`; komponenty powinny korzystać z tych tokenów lub z istniejących aliasów, a nie definiować własnych kolorów.
+Dokument opisuje wspólny wygląd widoków publicznych i chronionych. Źródłem prawdy dla kolorów są tokeny Angular Material w `src/styles.scss`; komponenty powinny korzystać z tych tokenów lub z istniejących aliasów, a nie definiować własnych kolorów.
 
 ## Kolory i motywy
 
@@ -35,12 +35,14 @@ Aliasami zgodności są `--bg-primary`, `--bg-secondary`, `--bg-card`, `--surfac
 
 ## Układ strony i nagłówek
 
-- `app-layout` jest powłoką widoków chronionych: nagłówek, nawigacja, przewijany obszar treści.
+- `app-layout` i `app-public-layout` są powłokami widoków: nagłówek, nawigacja, przewijany obszar treści.
 - Powłoka zajmuje `100dvh`; przewija się `.main-content`, a nie cała strona.
 - Na desktopie nagłówek ma co najmniej 60 px, a kategorie nawigacji są w osobnym pasku pod nim.
-- Nagłówek zawiera link marki, wybór motywu i menu użytkownika. Akcje konta (zmiana hasła, e-mail, wylogowanie) pozostają w menu użytkownika.
+- Chroniony nagłówek zawiera link marki, wybór motywu i menu użytkownika. Akcje konta (zmiana hasła, e-mail, wylogowanie) pozostają w menu użytkownika.
+- Publiczny nagłówek zawiera link marki do `/html/standings`, wybór motywu i przycisk logowania. Na desktopie publiczne kategorie nie są dropdownami w nagłówku: używają tego samego poziomego paska kategorii pod nagłówkiem co widoki chronione.
 - Logo aplikacji w chronionym navbarze prowadzi do `/home`, ma kursor pointer, tooltip i dostępne oznaczenie `aria-label="Strona główna"`. Pozycja `Home` nie jest ponownie renderowana jako osobny element desktopowego menu.
-- Desktopowy pasek kategorii chronionego layoutu używa poziomych dropdownów. Pozycje bez podgrup mają płaską listę linków; `Liga` i `Historia` mogą mieć opcjonalne nagłówki grup.
+- Logo aplikacji w publicznym navbarze prowadzi do `/html/standings`, ma kursor pointer, tooltip i dostępne oznaczenie `aria-label="Strona główna"`.
+- Wspólny desktopowy pasek kategorii używa poziomych dropdownów. Pozycje bez podgrup mają płaską listę linków; `Liga` i `Historia` mają nagłówki grup. W publicznym menu znajdują się 23 publiczne strony, a linki prowadzą pod `/html/...`.
 - Nagłówki grup w dropdownach są nieklikalne, mniejsze i wyróżnione separatorem. Nie mogą pozostawać w menu, gdy cała grupa jest warunkowo ukryta.
 - Pozycje desktopowe podświetlać, gdy bieżąca trasa należy do ich linków. Używać tokenów Material i nie wpisywać kolorów na sztywno.
 - Warunkowe sekcje menu nie mogą zostawiać pustych pozycji ani osieroconych nagłówków; filtrację zachować przed renderowaniem konfiguracji.
@@ -86,7 +88,7 @@ Nie pokazywać jednocześnie pustego wyniku i błędu pobierania. Wspólny kompo
 
 ## Zachowanie na telefonie
 
-- Przy szerokości do 700 px pasek kategorii desktopowych znika, a pięcioelementowa nawigacja przykleja się do dołu ekranu.
+- Przy szerokości do 700 px pasek kategorii desktopowych znika. Widoki chronione pokazują pięcioelementową nawigację przyklejoną do dołu ekranu; publiczny nagłówek zachowuje dotychczasowe dropdowny nawigacyjne.
 - Dolna nawigacja uwzględnia `env(safe-area-inset-bottom)`. Zachować dodatkowy dolny padding treści, aby ostatni element nie znalazł się pod paskiem.
 - Nagłówek zwęża się do co najmniej 56 px; nazwa użytkownika i chevron menu są ukrywane, ale przycisk profilu pozostaje dostępny.
 - Przy szerokości do 600 px zachować dla kontrolek nagłówka cel dotykowy co najmniej 44 × 44 px.
@@ -96,7 +98,7 @@ Nie pokazywać jednocześnie pustego wyniku i błędu pobierania. Wspólny kompo
 
 - `app-layout` — powłoka chronionych stron.
 - `app-navbar` — marka, motyw i akcje użytkownika.
-- `app-sidebar` — nawigacja kategorii desktop/mobile.
+- `app-sidebar` — wspólny pasek kategorii desktopowych; layout chroniony zachowuje pięcioelementową nawigację mobilną, a publiczny zachowuje dropdowny mobilne w nagłówku.
 - `app-player-compare` — porównanie graczy; używać zamiast kopiowania jego widoku.
 - `app-iframe-viewer` — prezentacja zewnętrznych/legacy widoków w iframe.
 - Angular Material `mat-card`, `mat-table` i warianty przycisków są podstawowymi elementami UI; nie tworzyć ich odpowiedników bez potrzeby.

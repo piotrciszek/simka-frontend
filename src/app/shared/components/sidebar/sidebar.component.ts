@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { IsActiveMatchOptions, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
@@ -20,6 +20,7 @@ interface SidebarMenus {
   styleUrl: './sidebar.component.scss',
 })
 export class SidebarComponent {
+  readonly mode = input<'protected' | 'public'>('protected');
   private readonly authService = inject(AuthService);
   private readonly playoffService = inject(PlayoffService);
   private readonly router = inject(Router);
@@ -178,18 +179,40 @@ export class SidebarComponent {
       ...admin,
     ];
 
+    const desktop: NavMenu[] = [
+      { key: 'my-team', label: 'Moja drużyna', links: myTeam },
+      ...(admin.length ? [{ key: 'admin', label: 'Admin', links: admin }] : []),
+      league,
+      { key: 'teams', label: 'Drużyny', links: team },
+      { key: 'market', label: 'Rynek', links: market },
+      { key: 'statistics', label: 'Statystyki', links: statistics },
+      history,
+      { key: 'files', label: 'Pliki', links: files },
+      ...(synergy.length ? [{ key: 'synergy', label: 'Synergy', links: synergy }] : []),
+    ];
+    const publicKeys = new Set(['league', 'teams', 'market', 'statistics', 'history']);
+    const publicDesktop = desktop
+      .filter(menu => publicKeys.has(menu.key))
+      .map(menu => {
+        const toPublicRoute = (link: NavLink): NavLink => ({
+          ...link,
+          route: `/html${link.route}`,
+        });
+        const groups = menu.groups
+          ?.map(group => ({
+            ...group,
+            links: group.links.filter(link => link.route !== '/gm-list').map(toPublicRoute),
+          }))
+          .filter(group => group.links.length > 0);
+        const links = (groups ? groups.flatMap(group => group.links) : menu.links)
+          .filter(link => link.route !== '/compare-attributes')
+          .map(link => (link.route.startsWith('/html/') ? link : toPublicRoute(link)));
+
+        return { ...menu, links, ...(groups ? { groups } : {}) };
+      });
+
     const menus: SidebarMenus = {
-      desktop: [
-        { key: 'my-team', label: 'Moja drużyna', links: myTeam },
-        ...(admin.length ? [{ key: 'admin', label: 'Admin', links: admin }] : []),
-        league,
-        { key: 'teams', label: 'Drużyny', links: team },
-        { key: 'market', label: 'Rynek', links: market },
-        { key: 'statistics', label: 'Statystyki', links: statistics },
-        history,
-        { key: 'files', label: 'Pliki', links: files },
-        ...(synergy.length ? [{ key: 'synergy', label: 'Synergy', links: synergy }] : []),
-      ],
+      desktop: this.mode() === 'public' ? publicDesktop : desktop,
       mobile: [
         { key: 'home', label: 'Start', links: home },
         {
