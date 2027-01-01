@@ -9,8 +9,8 @@
     </mat-card>
   }
 
-  <!-- Wybór drużyny (tylko gdy więcej niż jedna) -->
-  @if (hasMultipleTeams()) {
+  <!-- Wybór drużyny tylko dla admina -->
+  @if (canSelectTeam()) {
     <mat-form-field appearance="outline" class="team-select">
       <mat-label>Wybierz drużynę</mat-label>
       <mat-select [value]="selectedTeam()" (selectionChange)="selectTeam($event.value)">

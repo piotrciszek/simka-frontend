@@ -336,7 +336,10 @@ export class TacticsComponent implements OnInit {
     return this.form.get('depthChart')?.get(pos) as FormArray;
   }
 
-  hasMultipleTeams = computed(() => this.teams().length > 1);
+  canSelectTeam = computed(() => {
+    const hasMultipleTeams = this.teams().length > 1;
+    return this.authService.getCurrentUser()?.role === 'admin' && hasMultipleTeams;
+  });
   hasNoTeams = computed(() => this.teams().length === 0);
 
   sortedPlayers = computed(() => {
@@ -374,9 +377,15 @@ export class TacticsComponent implements OnInit {
     this.loading.set(true);
     this.teamService.getTeams().subscribe({
       next: teams => {
-        this.teams.set(teams);
-        if (teams.length === 1) {
-          this.selectTeam(teams[0]);
+        const user = this.authService.getCurrentUser();
+        const availableTeams =
+          user?.role === 'admin'
+            ? teams
+            : teams.filter(team => team.owner_username === user?.username);
+
+        this.teams.set(availableTeams);
+        if (availableTeams.length === 1) {
+          this.selectTeam(availableTeams[0]);
         }
         this.loading.set(false);
       },
