@@ -1,0 +1,98 @@
+@let current = state();
+
+<div class="mdb-import-container">
+  <h1 class="page-title">Import MDB</h1>
+
+  <mat-card class="section-card">
+    <mat-card-header>
+      <mat-card-title>Przetwarzanie pliku z gry</mat-card-title>
+    </mat-card-header>
+
+    <mat-card-content>
+      @if (forbidden()) {
+        <div class="alert alert-error" role="alert">Brak uprawnień do importu MDB.</div>
+      } @else {
+        <div class="import-form">
+          <mat-form-field appearance="outline">
+            <mat-label>Nazwa pliku (opcjonalnie)</mat-label>
+            <input
+              #filenameInput
+              matInput
+              placeholder="simbasket.mdb"
+              autocomplete="off"
+              [value]="filename()"
+              [disabled]="busy() || importFailed()"
+              (input)="filename.set(filenameInput.value)"
+              (keydown.enter)="run()"
+            />
+            <mat-hint>Puste pole oznacza simbasket.mdb</mat-hint>
+          </mat-form-field>
+
+          <mat-checkbox
+            [checked]="includeCsv()"
+            [disabled]="busy() || importFailed()"
+            (change)="includeCsv.set($event.checked)"
+          >
+            Generuj CSV
+          </mat-checkbox>
+
+          <div class="actions">
+            @if (!importFailed()) {
+              <button
+                mat-flat-button
+                type="button"
+                class="run-button"
+                [disabled]="busy()"
+                (click)="run()"
+              >
+                {{ runLabel() }}
+              </button>
+            }
+            @if (actions().retry) {
+              <button mat-flat-button type="button" class="retry-button" (click)="retryImport()">
+                Ponów import
+              </button>
+            }
+            @if (actions().restart) {
+              <button mat-stroked-button type="button" class="restart-button" (click)="restart()">
+                Zacznij od nowa
+              </button>
+            }
+          </div>
+        </div>
+
+        @if (current.kind === 'extracting' || current.kind === 'importing') {
+          <mat-progress-bar mode="indeterminate" aria-label="Trwa przetwarzanie" />
+        }
+
+        <!-- Podgląd: sezon i dzień odczytane z pliku, zanim dane trafią do bazy -->
+        @if (
+          (current.kind === 'importing' ||
+            current.kind === 'confirm' ||
+            current.kind === 'error') &&
+          current.extraction
+        ) {
+          <p class="preview" role="status">
+            Plik: sezon {{ current.extraction.season }}, dzień {{ current.extraction.seasonDay }}.
+          </p>
+        }
+
+        @if (current.kind === 'idle' && current.notice) {
+          <p class="notice" role="status">{{ current.notice }}</p>
+        } @else if (current.kind === 'error') {
+          <div class="alert alert-error" role="alert">{{ current.message }}</div>
+        } @else if (current.kind === 'success') {
+          <div class="alert alert-success" role="status">
+            <p>Zaimportowano. {{ successText(current.result) }}</p>
+            <p>Drużyny: {{ current.result.teams }}, mecze: {{ current.result.games }}</p>
+          </div>
+          @if (current.result.backupDirectory === null) {
+            <div class="alert alert-warning" role="alert">
+              Dane są w bazie, ale nie udało się zrobić kopii zapasowej eksportu.
+            </div>
+          }
+        }
+      }
+    </mat-card-content>
+  </mat-card>
+</div>

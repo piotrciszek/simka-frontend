@@ -492,6 +492,15 @@ export const routes: Routes = [
         canActivate: [roleGuard(['admin', 'komisz'])],
       },
       {
+        // Nie "/mdb" — na produkcji ta ścieżka należy do backendu
+        path: 'mdb-import',
+        loadComponent: () =>
+          import('./features/admin/mdb-import/mdb-import.component').then(
+            m => m.MdbImportComponent,
+          ),
+        canActivate: [roleGuard(['admin', 'komisz'])],
+      },
+      {
         path: '',
         redirectTo: 'home',
         pathMatch: 'full',

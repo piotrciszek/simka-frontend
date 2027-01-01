@@ -106,6 +106,7 @@ export class SidebarComponent {
             { label: 'Log ustawień', route: '/tactics-log' },
             { label: 'Generator wyników', route: '/dsg' },
             { label: 'Generuj statystyki', route: '/generate-stats' },
+            { label: 'Import MDB', route: '/mdb-import' },
             { label: 'Przebudowa bazy', route: '/rebuild-player-db' },
           ]
         : [];
