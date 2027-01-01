@@ -5,6 +5,6 @@ export interface Team {
   logoPath?: string;
   isActive: boolean;
   createdAt: string;
-  ownerUsername?: string;
+  owner_username?: string | null;
   userId?: number;
 }
