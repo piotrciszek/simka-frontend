@@ -1,5 +1,4 @@
 import { Component, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { ThemeService, Theme } from '../../../../core/services/theme.service';
 import { MatButtonModule } from '@angular/material/button';
@@ -9,7 +8,7 @@ import { MatMenuModule } from '@angular/material/menu';
 @Component({
   selector: 'app-public-header',
   standalone: true,
-  imports: [CommonModule, RouterModule, MatButtonModule, MatIconModule, MatMenuModule],
+  imports: [RouterModule, MatButtonModule, MatIconModule, MatMenuModule],
   templateUrl: './public-header.component.html',
   styleUrl: './public-header.component.scss',
 })
