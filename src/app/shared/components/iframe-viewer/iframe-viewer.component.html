@@ -3,5 +3,7 @@
   [src]="safeUrl()"
   class="content-frame"
   name="content"
+  scrolling="no"
   (load)="onIframeLoad(myIframe)"
+  (window:resize)="onIframeResize(myIframe)"
 ></iframe>

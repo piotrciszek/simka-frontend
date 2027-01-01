@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { catchError, retry, of } from 'rxjs';
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -151,6 +151,10 @@ export class TradeMachineComponent {
   });
 
   constructor() {
+    effect(() => {
+      this.tradeMachineService.setSummaryReady(this.canShowSummary());
+    });
+
     this.playerService
       .getPlayersFull()
       .pipe(

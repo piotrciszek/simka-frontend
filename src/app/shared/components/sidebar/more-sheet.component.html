@@ -1,0 +1,71 @@
+<div class="sheet-container" [style.transform]="'translateY(' + dragOffset() + 'px)'">
+  <button
+    type="button"
+    class="sheet-drag-area"
+    aria-label="Zamknij panel Więcej"
+    (click)="handleClick($event)"
+    (pointerdown)="startDrag($event)"
+    (pointermove)="drag($event)"
+    (pointerup)="endDrag()"
+    (pointercancel)="endDrag()"
+  >
+    <span class="sheet-handle" aria-hidden="true"></span>
+  </button>
+
+  <div class="sheet-scroll">
+    <mat-accordion [multi]="false">
+      @for (section of data.sections; track section.key) {
+        <mat-expansion-panel
+          [expanded]="expandedSection() === section.key"
+          (opened)="openSection(section.key)"
+          (closed)="closeSection(section.key)"
+          [attr.aria-label]="section.label"
+        >
+          <mat-expansion-panel-header [attr.aria-label]="section.label">
+            <mat-panel-title>
+              <mat-icon aria-hidden="true">{{ section.icon }}</mat-icon>
+              <span>{{ section.label }}</span>
+            </mat-panel-title>
+          </mat-expansion-panel-header>
+
+          @if (section.groups?.length) {
+            @for (group of section.groups; track group.label) {
+              <div class="sheet-group">
+                <div class="sheet-group-label">{{ group.label }}</div>
+                @for (link of group.links; track link.route) {
+                  <a
+                    mat-button
+                    class="sheet-link"
+                    [class.active]="isActive(link)"
+                    [routerLink]="link.route"
+                    routerLinkActive="active"
+                    ariaCurrentWhenActive="page"
+                    [attr.aria-label]="link.label"
+                    (click)="dismiss()"
+                  >
+                    {{ link.label }}
+                  </a>
+                }
+              </div>
+            }
+          } @else {
+            @for (link of section.links; track link.route) {
+              <a
+                mat-button
+                class="sheet-link"
+                [class.active]="isActive(link)"
+                [routerLink]="link.route"
+                routerLinkActive="active"
+                ariaCurrentWhenActive="page"
+                [attr.aria-label]="link.label"
+                (click)="dismiss()"
+              >
+                {{ link.label }}
+              </a>
+            }
+          }
+        </mat-expansion-panel>
+      }
+    </mat-accordion>
+  </div>
+</div>

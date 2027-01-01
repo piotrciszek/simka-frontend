@@ -44,13 +44,13 @@
   font-weight: 600;
 
   &.status-approved {
-    background: rgba(76, 175, 80, 0.2);
-    color: var(--success);
+    background: color-mix(in srgb, var(--sb-success) 18%, var(--mat-sys-surface));
+    color: var(--sb-success);
   }
 
   &.status-pending {
-    background: rgba(255, 152, 0, 0.2);
-    color: #ff9800;
+    background: color-mix(in srgb, var(--sb-warning) 18%, var(--mat-sys-surface));
+    color: var(--sb-warning);
   }
 
   &.status-brak {
@@ -130,7 +130,7 @@
 }
 
 .alert-error {
-  background: rgba(244, 67, 54, 0.15);
+  background: color-mix(in srgb, var(--error) 14%, var(--mat-sys-surface));
   color: var(--error);
   border: 1px solid var(--error);
   padding: 0.75rem 1rem;

@@ -52,7 +52,7 @@
   margin: 1rem 0;
 
   &.alert-error {
-    background: rgba(244, 67, 54, 0.15);
+    background: color-mix(in srgb, var(--error) 14%, transparent);
     color: var(--error);
     border: 1px solid var(--error);
   }

@@ -1,4 +1,4 @@
-import { Component, inject, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { FormControl, Validators, ReactiveFormsModule } from '@angular/forms';
@@ -15,7 +15,6 @@ import { MatInputModule } from '@angular/material/input';
 
 @Component({
   selector: 'app-navbar',
-  standalone: true,
   imports: [
     CommonModule,
     RouterModule,
@@ -27,6 +26,7 @@ import { MatInputModule } from '@angular/material/input';
     MatFormFieldModule,
     MatInputModule,
   ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './navbar.component.html',
   styleUrl: './navbar.component.scss',
 })
@@ -36,8 +36,6 @@ export class NavbarComponent {
   private http = inject(HttpClient);
   private snackBar = inject(MatSnackBar);
 
-  isMobile = input<boolean>(false);
-  menuToggle = output<void>();
   showEmailDialog = signal(false);
   emailLoading = signal(false);
   emailError = signal('');

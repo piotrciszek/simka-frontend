@@ -1,46 +1,39 @@
-@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
-
 .login-container {
   display: flex;
   justify-content: center;
   align-items: center;
   min-height: 100vh;
-  background-color: #0a0a0a;
+  background-color: var(--bg-primary);
   background-image: repeating-linear-gradient(
     0deg,
     transparent,
     transparent 2px,
-    rgba(255, 200, 0, 0.03) 2px,
-    rgba(255, 200, 0, 0.03) 4px
+    color-mix(in srgb, var(--accent) 4%, transparent) 2px,
+    color-mix(in srgb, var(--accent) 4%, transparent) 4px
   );
 }
 
 .login-box {
-  background: #111;
+  background: var(--bg-card);
   padding: 2.5rem;
   border-radius: 4px;
   width: 100%;
   max-width: 420px;
-  border: 3px solid #ffc800;
+  border: 3px solid var(--accent);
   box-shadow:
-    0 0 20px rgba(255, 200, 0, 0.4),
-    0 0 60px rgba(255, 80, 0, 0.2);
+    0 0 20px color-mix(in srgb, var(--accent) 40%, transparent),
+    0 0 60px color-mix(in srgb, var(--sb-warning) 20%, transparent);
 
   h1 {
-    font-family: 'Press Start 2P', monospace;
-    color: #ffc800;
+    font-family: 'Barlow Condensed', sans-serif;
+    color: var(--accent);
     text-align: center;
     font-size: 1.8rem;
     margin-bottom: 0.5rem;
-    text-shadow:
-      3px 3px 0 #ff5000,
-      6px 6px 0 rgba(255, 80, 0, 0.3);
-    letter-spacing: 2px;
   }
 
   h2 {
-    font-family: 'Press Start 2P', monospace;
-    color: #ff5000;
+    color: var(--sb-warning);
     text-align: center;
     font-size: 0.55rem;
     margin-bottom: 2.5rem;
@@ -50,14 +43,13 @@
 }
 
 .error {
-  background: rgba(255, 80, 0, 0.15);
-  color: #ff5000;
+  background: color-mix(in srgb, var(--error) 14%, transparent);
+  color: var(--error);
   padding: 0.75rem;
-  border: 2px solid #ff5000;
+  border: 2px solid var(--error);
   border-radius: 2px;
   margin-bottom: 1rem;
   text-align: center;
-  font-family: 'Press Start 2P', monospace;
   font-size: 0.5rem;
 }
 
@@ -66,9 +58,8 @@
 
   label {
     display: block;
-    color: #ffc800;
+    color: var(--accent);
     margin-bottom: 0.5rem;
-    font-family: 'Press Start 2P', monospace;
     font-size: 0.55rem;
     letter-spacing: 1px;
   }
@@ -76,18 +67,18 @@
   input {
     width: 100%;
     padding: 0.75rem;
-    background: #1a1a1a;
-    border: 2px solid #333;
+    background: var(--bg-secondary);
+    border: 2px solid var(--border);
     border-radius: 2px;
-    color: #fff;
+    color: var(--text-primary);
     font-size: 1rem;
     box-sizing: border-box;
     transition: border-color 0.2s;
 
     &:focus {
       outline: none;
-      border-color: #ffc800;
-      box-shadow: 0 0 8px rgba(255, 200, 0, 0.3);
+      border-color: var(--accent);
+      box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 30%, transparent);
     }
 
     &:disabled {
@@ -110,7 +101,7 @@
     transform: translateY(-50%);
     background: transparent;
     border: none;
-    color: #ffc800;
+    color: var(--accent);
     cursor: pointer;
     padding: 4px;
     width: auto;
@@ -119,7 +110,7 @@
 
     &:hover:not(:disabled) {
       background: transparent;
-      color: #ff5000;
+      color: var(--sb-warning);
       box-shadow: none;
     }
 
@@ -138,11 +129,10 @@
 button {
   width: 100%;
   padding: 0.85rem;
-  background: #ffc800;
-  color: #000;
+  background: var(--mat-sys-primary);
+  color: var(--mat-sys-on-primary);
   border: none;
   border-radius: 2px;
-  font-family: 'Press Start 2P', monospace;
   font-size: 0.65rem;
   cursor: pointer;
   letter-spacing: 1px;
@@ -150,13 +140,30 @@ button {
   text-transform: uppercase;
 
   &:hover:not(:disabled) {
-    background: #ff5000;
-    color: #fff;
-    box-shadow: 0 0 15px rgba(255, 80, 0, 0.5);
+    background: var(--mat-sys-primary-container);
+    color: var(--mat-sys-on-primary-container);
+    box-shadow: 0 0 15px color-mix(in srgb, var(--sb-warning) 50%, transparent);
   }
 
   &:disabled {
     opacity: 0.6;
     cursor: not-allowed;
+  }
+}
+
+:host-context(.theme-retro) {
+  .login-box h1 {
+    font-family: 'Press Start 2P', monospace;
+    text-shadow:
+      3px 3px 0 var(--sb-warning),
+      6px 6px 0 color-mix(in srgb, var(--sb-warning) 30%, transparent);
+    letter-spacing: 2px;
+  }
+
+  .login-box h2,
+  .error,
+  .form-group label,
+  button:not(.password-toggle) {
+    font-family: 'Press Start 2P', monospace;
   }
 }
