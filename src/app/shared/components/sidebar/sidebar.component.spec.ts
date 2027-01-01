@@ -1,12 +1,14 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
 import { provideHttpClient } from '@angular/common/http';
-import { provideRouter } from '@angular/router';
-import { of } from 'rxjs';
+import { provideRouter, Routes } from '@angular/router';
+import { BehaviorSubject } from 'rxjs';
 
 import { PlayoffService } from '../../../core/services/playoff.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { TradeMachineService } from '../../../core/services/trade-machine.service';
+import { User } from '../../../core/models/user.model';
+import { routes as appRoutes } from '../../../app.routes';
 import { SidebarComponent } from './sidebar.component';
 
 describe('SidebarComponent', () => {
@@ -14,7 +16,7 @@ describe('SidebarComponent', () => {
   let fixture: ComponentFixture<SidebarComponent>;
   let tradeMachineService: TradeMachineService;
   const playoffsAvailable = signal(false);
-  const currentUser = {
+  const currentUser: User = {
     id: 1,
     username: 'komisz',
     role: 'komisz',
@@ -23,8 +25,11 @@ describe('SidebarComponent', () => {
     canAccessSynergy: true,
     createdAt: '',
   };
+  const currentUserSubject = new BehaviorSubject<User | null>(currentUser);
+  const configuredRoutePaths = collectConfiguredRoutePaths(appRoutes);
 
   beforeEach(async () => {
+    currentUserSubject.next(currentUser);
     await TestBed.configureTestingModule({
       imports: [SidebarComponent],
       providers: [
@@ -34,8 +39,8 @@ describe('SidebarComponent', () => {
         {
           provide: AuthService,
           useValue: {
-            currentUser$: of(currentUser),
-            getCurrentUser: () => currentUser,
+            currentUser$: currentUserSubject.asObservable(),
+            getCurrentUser: () => currentUserSubject.value,
           },
         },
       ],
@@ -48,6 +53,26 @@ describe('SidebarComponent', () => {
     playoffsAvailable.set(false);
     await fixture.whenStable();
   });
+
+  function flattenedRoutes(
+    menus: { links: { route: string }[]; groups?: { links: { route: string }[] }[] }[],
+  ): string[] {
+    return menus.flatMap(menu =>
+      (menu.groups?.flatMap(group => group.links) ?? menu.links).map(link => link.route),
+    );
+  }
+
+  function expectMenuRoutes(routes: string[], expectedCount: number): void {
+    expect(routes).toHaveLength(expectedCount);
+    expect(new Set(routes).size).toBe(expectedCount);
+    for (const route of routes) {
+      expect(configuredRoutePaths.has(route)).toBe(true);
+    }
+  }
+
+  function setCurrentUser(role: User['role'], canAccessSynergy: boolean): void {
+    currentUserSubject.next({ ...currentUser, role, canAccessSynergy });
+  }
 
   it('should create', () => {
     expect(component).toBeTruthy();
@@ -139,13 +164,83 @@ describe('SidebarComponent', () => {
     ).toEqual(['Drużyny', 'Rekordy indywidualne', 'Wyróżnienia']);
   });
 
-  it('should expose all 42 protected menu pages before a Trade Machine result is ready', () => {
+  it('should expose all 43 unique, configured routes in both protected menus at full access', () => {
+    setCurrentUser('admin', false);
     playoffsAvailable.set(true);
+    tradeMachineService.setSummaryReady(true);
     fixture.detectChanges();
 
-    const routes = component.menus().mobile.flatMap(menu => menu.links.map(link => link.route));
-    expect(new Set(routes).size).toBe(42);
+    const menus = component.menus();
+    const desktopRoutes = flattenedRoutes(menus.desktop);
+    const mobileRoutes = flattenedRoutes(menus.mobile);
+
+    expectMenuRoutes(desktopRoutes, 43);
+    expectMenuRoutes(mobileRoutes, 43);
+    expect([...desktopRoutes].sort()).toEqual([...mobileRoutes].sort());
   });
+
+  it.each([
+    {
+      variant: 'user',
+      role: 'user' as const,
+      canAccessSynergy: false,
+      adminVisible: false,
+      synergyVisible: false,
+    },
+    {
+      variant: 'user with Synergy access',
+      role: 'user' as const,
+      canAccessSynergy: true,
+      adminVisible: false,
+      synergyVisible: true,
+    },
+    {
+      variant: 'komisz without Synergy access',
+      role: 'komisz' as const,
+      canAccessSynergy: false,
+      adminVisible: true,
+      synergyVisible: false,
+    },
+    {
+      variant: 'komisz with Synergy access',
+      role: 'komisz' as const,
+      canAccessSynergy: true,
+      adminVisible: true,
+      synergyVisible: true,
+    },
+    {
+      variant: 'admin',
+      role: 'admin' as const,
+      canAccessSynergy: false,
+      adminVisible: true,
+      synergyVisible: true,
+    },
+  ])(
+    'should show protected Admin, Synergy and playoff links correctly for $variant',
+    ({ role, canAccessSynergy, adminVisible, synergyVisible }) => {
+      setCurrentUser(role, canAccessSynergy);
+
+      for (const playoffsActive of [false, true]) {
+        playoffsAvailable.set(playoffsActive);
+        fixture.detectChanges();
+
+        const menus = component.menus();
+        const desktopRoutes = flattenedRoutes(menus.desktop);
+        const mobileRoutes = flattenedRoutes(menus.mobile);
+
+        for (const menuRoutes of [desktopRoutes, mobileRoutes]) {
+          expect(menuRoutes.includes('/admin-panel')).toBe(adminVisible);
+          expect(menuRoutes.includes('/advanced-stats')).toBe(synergyVisible);
+          expect(menuRoutes.includes('/playoffs')).toBe(playoffsActive);
+          expect(menuRoutes.includes('/playoff-leaders')).toBe(playoffsActive);
+        }
+
+        const league = menus.desktop.find(menu => menu.key === 'league');
+        expect(league?.groups?.some(group => group.label === 'Play-offy')).toBe(playoffsActive);
+        expect([...desktopRoutes].sort()).toEqual([...mobileRoutes].sort());
+      }
+    },
+  );
 
   it('should hide Trade Machine Summary from desktop and mobile menus until the result is ready', () => {
     fixture.detectChanges();
@@ -196,13 +291,16 @@ describe('SidebarComponent', () => {
     fixture.componentRef.setInput('mode', 'public');
     fixture.detectChanges();
 
-    const menus = component.menus().desktop;
-    const routes = menus.flatMap(menu => menu.groups?.flatMap(group => group.links) ?? menu.links);
-    const league = menus.find(menu => menu.key === 'league');
+    const menus = component.menus();
+    const desktopRoutes = flattenedRoutes(menus.desktop);
+    const mobileRoutes = flattenedRoutes(menus.mobile);
+    const league = menus.desktop.find(menu => menu.key === 'league');
 
-    expect(routes).toHaveLength(21);
-    expect(routes.every(link => link.route.startsWith('/html/'))).toBe(true);
+    expectMenuRoutes(desktopRoutes, 21);
+    expectMenuRoutes(mobileRoutes, 21);
+    expect(desktopRoutes.every(route => route.startsWith('/html/'))).toBe(true);
     expect(league?.groups?.map(group => group.label)).toEqual(['Rozgrywki']);
+    expect([...desktopRoutes].sort()).toEqual([...mobileRoutes].sort());
     expect(fixture.nativeElement.querySelector('.mobile-navigation')).not.toBeNull();
   });
 
@@ -211,39 +309,16 @@ describe('SidebarComponent', () => {
     playoffsAvailable.set(true);
     fixture.detectChanges();
 
-    const menus = component.menus().desktop;
-    const routes = menus.flatMap(menu => menu.groups?.flatMap(group => group.links) ?? menu.links);
-    const league = menus.find(menu => menu.key === 'league');
-    const publicRoutes = [
-      '/html/standings',
-      '/html/standings-v2',
-      '/html/schedule',
-      '/html/playoffs',
-      '/html/playoff-leaders',
-      '/html/team-rosters',
-      '/html/team-statistics',
-      '/html/salary-info',
-      '/html/injury-reserve',
-      '/html/transactions',
-      '/html/free-agents',
-      '/html/draft-preview',
-      '/html/league-leaders',
-      '/html/wm-awards',
-      '/html/historical-team-performance',
-      '/html/team-records',
-      '/html/past-champions',
-      '/html/player-game-records',
-      '/html/player-season-records',
-      '/html/player-career-records',
-      '/html/hall-of-fame',
-      '/html/allstar-winners',
-      '/html/past-picks',
-    ];
+    const menus = component.menus();
+    const desktopRoutes = flattenedRoutes(menus.desktop);
+    const mobileRoutes = flattenedRoutes(menus.mobile);
+    const league = menus.desktop.find(menu => menu.key === 'league');
 
-    expect(routes).toHaveLength(23);
-    expect(routes.map(link => link.route).sort()).toEqual(publicRoutes.sort());
+    expectMenuRoutes(desktopRoutes, 23);
+    expectMenuRoutes(mobileRoutes, 23);
     expect(league?.groups?.map(group => group.label)).toEqual(['Rozgrywki', 'Play-offy']);
-    expect(routes.map(link => link.label)).toContain('Kontrakty');
+    expect([...desktopRoutes].sort()).toEqual([...mobileRoutes].sort());
+    expect(desktopRoutes).toContain('/html/salary-info');
   });
 
   it('should use the same Polish labels in public desktop and mobile menus', () => {
@@ -303,8 +378,8 @@ describe('SidebarComponent', () => {
     const triggers = [
       ...fixture.nativeElement.querySelectorAll('.mobile-navigation .navigation-trigger'),
     ] as HTMLElement[];
-    const menus = component.menus().mobile;
-    const routes = menus.flatMap(menu => menu.links.map(link => link.route));
+    const menus = component.menus();
+    const routes = flattenedRoutes(menus.mobile);
 
     expect(triggers.map(trigger => trigger.getAttribute('aria-label'))).toEqual([
       'Liga',
@@ -316,7 +391,7 @@ describe('SidebarComponent', () => {
     expect(triggers.map(trigger => trigger.querySelector('mat-icon')?.textContent?.trim())).toEqual(
       ['leaderboard', 'groups', 'swap_horiz', 'bar_chart', 'history'],
     );
-    expect(routes).toHaveLength(21);
+    expectMenuRoutes(routes, 21);
     expect(routes.every(link => link.startsWith('/html/'))).toBe(true);
     expect(routes).not.toContain('/html/playoffs');
     expect(routes).not.toContain('/html/playoff-leaders');
@@ -328,8 +403,8 @@ describe('SidebarComponent', () => {
     fixture.detectChanges();
 
     const menus = component.menus().mobile;
+    const routes = flattenedRoutes(menus);
     const league = menus.find(menu => menu.key === 'league');
-    const routes = menus.flatMap(menu => menu.links.map(link => link.route));
 
     expect(league?.links.map(link => link.label)).toEqual([
       'Tabela',
@@ -338,6 +413,26 @@ describe('SidebarComponent', () => {
       'Play-off',
       'Liderzy play-off',
     ]);
-    expect(routes).toHaveLength(23);
+    expectMenuRoutes(routes, 23);
   });
 });
+
+function collectConfiguredRoutePaths(routeConfigs: Routes, parentPath = ''): Set<string> {
+  const paths = new Set<string>();
+
+  for (const route of routeConfigs) {
+    const currentPath = [parentPath, route.path].filter(Boolean).join('/');
+    const normalizedPath = `/${currentPath}`.replace(/\/+/g, '/');
+
+    if (route.path && !route.redirectTo) {
+      paths.add(normalizedPath);
+    }
+    if (route.children) {
+      for (const childPath of collectConfiguredRoutePaths(route.children, currentPath)) {
+        paths.add(childPath);
+      }
+    }
+  }
+
+  return paths;
+}
