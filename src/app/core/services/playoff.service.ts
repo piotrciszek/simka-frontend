@@ -14,13 +14,21 @@ export class PlayoffService {
     // fetch() zamiast HttpClient — omija jwtInterceptor, więc błąd 404/401
     // nie spowoduje przypadkowego wylogowania użytkownika
     try {
-      const [a, b] = await Promise.all([
-        fetch(`${environment.apiUrl}/uploads/html/playoffs.htm`, { method: 'HEAD' }),
-        fetch(`${environment.apiUrl}/uploads/html/playoffleaders.htm`, { method: 'HEAD' }),
+      const [playoffsAvailable, leadersAvailable] = await Promise.all([
+        this.fileExists(`${environment.apiUrl}/uploads/html/playoffs.htm`),
+        this.fileExists(`${environment.apiUrl}/uploads/html/playoffleaders.htm`),
       ]);
-      this.playoffsAvailable.set(a.ok && b.ok);
+      this.playoffsAvailable.set(playoffsAvailable && leadersAvailable);
     } catch {
       this.playoffsAvailable.set(false);
     }
+  }
+
+  private async fileExists(url: string): Promise<boolean> {
+    const response = await fetch(url);
+    if (!response.ok) return false;
+
+    const content = await response.text();
+    return !/<app-root\b/i.test(content);
   }
 }
