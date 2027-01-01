@@ -7,6 +7,7 @@ import { TradePlayer, TradeMove, TeamSlot } from '../models/trade.model';
 export class TradeMachineService {
   readonly players = signal<TradePlayer[]>([]);
   readonly tradeMoves = signal<TradeMove[]>([]);
+  readonly summaryReady = signal(false);
 
   readonly teamA = signal('');
   readonly teamB = signal('');
@@ -29,6 +30,10 @@ export class TradeMachineService {
 
   setPlayers(players: TradePlayer[]): void {
     this.players.set(players);
+  }
+
+  setSummaryReady(ready: boolean): void {
+    this.summaryReady.set(ready);
   }
 
   setTeam(slot: TeamSlot, team: string): void {

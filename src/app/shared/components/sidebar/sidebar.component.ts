@@ -8,6 +8,7 @@ import { MatBottomSheet, MatBottomSheetModule } from '@angular/material/bottom-s
 import { NavGroup, NavLink, NavMenu } from '../../../core/constants/nav.model';
 import { AuthService } from '../../../core/services/auth.service';
 import { PlayoffService } from '../../../core/services/playoff.service';
+import { TradeMachineService } from '../../../core/services/trade-machine.service';
 import { MoreSheetComponent, MoreSheetSection } from './more-sheet.component';
 
 interface SidebarMenus {
@@ -82,6 +83,7 @@ export class SidebarComponent {
   readonly mode = input<'protected' | 'public'>('protected');
   private readonly authService = inject(AuthService);
   private readonly playoffService = inject(PlayoffService);
+  private readonly tradeMachineService = inject(TradeMachineService);
   private readonly router = inject(Router);
   private readonly bottomSheet = inject(MatBottomSheet);
   private moreSections: MoreSheetSection[] = [];
@@ -91,6 +93,7 @@ export class SidebarComponent {
 
   readonly menus = computed<SidebarMenus>(() => {
     const user = this.currentUser();
+    const summaryReady = this.tradeMachineService.summaryReady();
     const myTeam: NavLink[] = [
       { label: 'Taktyka', route: '/team-tactics' },
       { label: 'Skład', route: '/rosters' },
@@ -199,6 +202,9 @@ export class SidebarComponent {
             { label: 'Porównanie zawodników', route: '/compare-stats' },
             { label: 'Ranking strzelców', route: '/scorers-ranking' },
             { label: 'Trade Machine', route: '/trade-machine' },
+            ...(summaryReady
+              ? [{ label: 'Trade Machine Summary', route: '/trade-machine/summary' }]
+              : []),
           ]
         : [];
     const desktop: NavMenu[] = [
@@ -229,10 +235,7 @@ export class SidebarComponent {
               key: 'synergy',
               label: 'Synergy',
               icon: 'bolt',
-              links: [
-                ...synergy,
-                { label: 'Trade Machine Summary', route: '/trade-machine/summary' },
-              ],
+              links: synergy,
             },
           ]
         : []),

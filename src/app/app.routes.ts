@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { authGuard, roleGuard } from './core/guards/auth.guard';
 import { synergyGuard } from './core/guards/synergy.guard';
+import { tradeSummaryGuard } from './core/guards/trade-summary.guard';
 import { PublicLayoutComponent } from './features/public/public-layout/public-layout.component';
 
 export const routes: Routes = [
@@ -442,12 +443,13 @@ export const routes: Routes = [
           ),
       },
       {
-      path: 'trade-machine/summary',
-      canActivate: [synergyGuard],
-      loadComponent: () =>
-      import('./features/trade-machine/trade-summary/trade-summary.component')
-      .then(m => m.TradeSummaryComponent),
-       },
+        path: 'trade-machine/summary',
+        canActivate: [synergyGuard, tradeSummaryGuard],
+        loadComponent: () =>
+          import('./features/trade-machine/trade-summary/trade-summary.component').then(
+            m => m.TradeSummaryComponent,
+          ),
+      },
       // ── ADMIN ──
       {
         path: 'tactics-log',

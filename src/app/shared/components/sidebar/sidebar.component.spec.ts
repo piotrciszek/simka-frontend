@@ -6,11 +6,13 @@ import { of } from 'rxjs';
 
 import { PlayoffService } from '../../../core/services/playoff.service';
 import { AuthService } from '../../../core/services/auth.service';
+import { TradeMachineService } from '../../../core/services/trade-machine.service';
 import { SidebarComponent } from './sidebar.component';
 
 describe('SidebarComponent', () => {
   let component: SidebarComponent;
   let fixture: ComponentFixture<SidebarComponent>;
+  let tradeMachineService: TradeMachineService;
   const playoffsAvailable = signal(false);
   const currentUser = {
     id: 1,
@@ -41,6 +43,8 @@ describe('SidebarComponent', () => {
 
     fixture = TestBed.createComponent(SidebarComponent);
     component = fixture.componentInstance;
+    tradeMachineService = TestBed.inject(TradeMachineService);
+    tradeMachineService.setSummaryReady(false);
     playoffsAvailable.set(false);
     await fixture.whenStable();
   });
@@ -135,12 +139,39 @@ describe('SidebarComponent', () => {
     ).toEqual(['Drużyny', 'Rekordy indywidualne', 'Wyróżnienia']);
   });
 
-  it('should expose all 43 protected menu pages in the widest mobile configuration', () => {
+  it('should expose all 42 protected menu pages before a Trade Machine result is ready', () => {
     playoffsAvailable.set(true);
     fixture.detectChanges();
 
     const routes = component.menus().mobile.flatMap(menu => menu.links.map(link => link.route));
-    expect(new Set(routes).size).toBe(43);
+    expect(new Set(routes).size).toBe(42);
+  });
+
+  it('should hide Trade Machine Summary from desktop and mobile menus until the result is ready', () => {
+    fixture.detectChanges();
+
+    const menus = component.menus();
+    const desktopLinks = menus.desktop.flatMap(
+      menu => menu.groups?.flatMap(group => group.links) ?? menu.links,
+    );
+    const mobileLinks = menus.mobile.flatMap(menu => menu.links);
+
+    expect(desktopLinks.some(link => link.route === '/trade-machine/summary')).toBe(false);
+    expect(mobileLinks.some(link => link.route === '/trade-machine/summary')).toBe(false);
+  });
+
+  it('should show Trade Machine Summary in both menus when the result becomes ready', () => {
+    tradeMachineService.setSummaryReady(true);
+    fixture.detectChanges();
+
+    const menus = component.menus();
+    const desktopLinks = menus.desktop.flatMap(
+      menu => menu.groups?.flatMap(group => group.links) ?? menu.links,
+    );
+    const mobileLinks = menus.mobile.flatMap(menu => menu.links);
+
+    expect(desktopLinks.some(link => link.route === '/trade-machine/summary')).toBe(true);
+    expect(mobileLinks.some(link => link.route === '/trade-machine/summary')).toBe(true);
   });
 
   it('should keep Home in the navbar and remove the old Start mobile position', () => {
