@@ -106,7 +106,7 @@ describe('SidebarComponent', () => {
     expect(routes).toHaveLength(21);
     expect(routes.every(link => link.route.startsWith('/html/'))).toBe(true);
     expect(league?.groups?.map(group => group.label)).toEqual(['Rozgrywki']);
-    expect(fixture.nativeElement.querySelector('.mobile-navigation')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.mobile-navigation')).not.toBeNull();
   });
 
   it('should add the playoff group and links when playoffs are available', () => {
@@ -147,5 +147,51 @@ describe('SidebarComponent', () => {
     expect(routes.map(link => link.route).sort()).toEqual(publicRoutes.sort());
     expect(league?.groups?.map(group => group.label)).toEqual(['Rozgrywki', 'Play-offy']);
     expect(routes.map(link => link.label)).toContain('Salary Information');
+  });
+
+  it('should expose five public mobile positions with the public routes', () => {
+    fixture.componentRef.setInput('mode', 'public');
+    playoffsAvailable.set(false);
+    fixture.detectChanges();
+
+    const triggers = [
+      ...fixture.nativeElement.querySelectorAll('.mobile-navigation .navigation-trigger'),
+    ] as HTMLElement[];
+    const menus = component.menus().mobile;
+    const routes = menus.flatMap(menu => menu.links.map(link => link.route));
+
+    expect(triggers.map(trigger => trigger.getAttribute('aria-label'))).toEqual([
+      'Liga',
+      'Drużyny',
+      'Transfery',
+      'Statystyki',
+      'Historia',
+    ]);
+    expect(triggers.map(trigger => trigger.querySelector('mat-icon')?.textContent?.trim())).toEqual(
+      ['leaderboard', 'groups', 'swap_horiz', 'bar_chart', 'history'],
+    );
+    expect(routes).toHaveLength(21);
+    expect(routes.every(link => link.startsWith('/html/'))).toBe(true);
+    expect(routes).not.toContain('/html/playoffs');
+    expect(routes).not.toContain('/html/playoff-leaders');
+  });
+
+  it('should add playoff links to the public Liga menu without leaving empty positions', () => {
+    fixture.componentRef.setInput('mode', 'public');
+    playoffsAvailable.set(true);
+    fixture.detectChanges();
+
+    const menus = component.menus().mobile;
+    const league = menus.find(menu => menu.key === 'league');
+    const routes = menus.flatMap(menu => menu.links.map(link => link.route));
+
+    expect(league?.links.map(link => link.label)).toEqual([
+      'Tabela',
+      'Tabela v2',
+      'Terminarz',
+      'Play-off',
+      'Liderzy play-off',
+    ]);
+    expect(routes).toHaveLength(23);
   });
 });

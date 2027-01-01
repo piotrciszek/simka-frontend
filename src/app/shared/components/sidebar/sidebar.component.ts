@@ -5,7 +5,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatBottomSheet, MatBottomSheetModule } from '@angular/material/bottom-sheet';
-import { NavLink, NavMenu } from '../../../core/constants/nav.model';
+import { NavGroup, NavLink, NavMenu } from '../../../core/constants/nav.model';
 import { AuthService } from '../../../core/services/auth.service';
 import { PlayoffService } from '../../../core/services/playoff.service';
 import { MoreSheetComponent, MoreSheetSection } from './more-sheet.component';
@@ -20,6 +20,7 @@ interface MobileMenu {
   label: string;
   icon: string;
   links: NavLink[];
+  groups?: NavGroup[];
 }
 
 @Component({
@@ -217,27 +218,122 @@ export class SidebarComponent {
         return { ...menu, links, ...(groups ? { groups } : {}) };
       });
 
+    const publicLeagueLinks: NavLink[] = [
+      { label: 'Tabela', route: '/html/standings' },
+      { label: 'Tabela v2', route: '/html/standings-v2' },
+      { label: 'Terminarz', route: '/html/schedule' },
+      ...(this.playoffService.playoffsAvailable()
+        ? [
+            { label: 'Play-off', route: '/html/playoffs' },
+            { label: 'Liderzy play-off', route: '/html/playoff-leaders' },
+          ]
+        : []),
+    ];
+    const publicMobile: MobileMenu[] = [
+      {
+        key: 'league',
+        label: 'Liga',
+        icon: 'leaderboard',
+        links: publicLeagueLinks,
+      },
+      {
+        key: 'teams',
+        label: 'Drużyny',
+        icon: 'groups',
+        links: [
+          { label: 'Składy', route: '/html/team-rosters' },
+          { label: 'Statystyki', route: '/html/team-statistics' },
+          { label: 'Kontrakty', route: '/html/salary-info' },
+          { label: 'Kontuzje', route: '/html/injury-reserve' },
+        ],
+      },
+      {
+        key: 'transfers',
+        label: 'Transfery',
+        icon: 'swap_horiz',
+        links: [
+          { label: 'Transakcje', route: '/html/transactions' },
+          { label: 'Wolni agenci', route: '/html/free-agents' },
+          { label: 'Draft', route: '/html/draft-preview' },
+        ],
+      },
+      {
+        key: 'statistics',
+        label: 'Statystyki',
+        icon: 'bar_chart',
+        links: [
+          { label: 'Liderzy', route: '/html/league-leaders' },
+          { label: 'Nagrody', route: '/html/wm-awards' },
+        ],
+      },
+      {
+        key: 'history',
+        label: 'Historia',
+        icon: 'history',
+        links: [
+          { label: 'Wyniki sezonów', route: '/html/historical-team-performance' },
+          { label: 'Rekordy drużynowe', route: '/html/team-records' },
+          { label: 'Mistrzowie', route: '/html/past-champions' },
+          { label: 'W meczu', route: '/html/player-game-records' },
+          { label: 'W sezonie', route: '/html/player-season-records' },
+          { label: 'W karierze', route: '/html/player-career-records' },
+          { label: 'Hall of Fame', route: '/html/hall-of-fame' },
+          { label: 'All-Star', route: '/html/allstar-winners' },
+          { label: 'Numery 1 draftu', route: '/html/past-picks' },
+        ],
+        groups: [
+          {
+            label: 'Drużyny',
+            links: [
+              { label: 'Wyniki sezonów', route: '/html/historical-team-performance' },
+              { label: 'Rekordy drużynowe', route: '/html/team-records' },
+              { label: 'Mistrzowie', route: '/html/past-champions' },
+            ],
+          },
+          {
+            label: 'Rekordy indywidualne',
+            links: [
+              { label: 'W meczu', route: '/html/player-game-records' },
+              { label: 'W sezonie', route: '/html/player-season-records' },
+              { label: 'W karierze', route: '/html/player-career-records' },
+            ],
+          },
+          {
+            label: 'Wyróżnienia',
+            links: [
+              { label: 'Hall of Fame', route: '/html/hall-of-fame' },
+              { label: 'All-Star', route: '/html/allstar-winners' },
+              { label: 'Numery 1 draftu', route: '/html/past-picks' },
+            ],
+          },
+        ],
+      },
+    ];
+
     const menus: SidebarMenus = {
       desktop: this.mode() === 'public' ? publicDesktop : desktop,
-      mobile: [
-        {
-          key: 'my-team',
-          label: 'Mój zespół',
-          icon: 'sports_basketball',
-          links: myTeam,
-        },
-        { key: 'league', label: 'Liga', icon: 'leaderboard', links: league.links },
-        { key: 'teams', label: 'Drużyny', icon: 'groups', links: team },
-        { key: 'statistics', label: 'Statystyki', icon: 'bar_chart', links: statistics },
-        {
-          key: 'more',
-          label: 'Więcej',
-          icon: 'more_horiz',
-          links: moreSections.flatMap(
-            section => section.groups?.flatMap(group => group.links) ?? section.links,
-          ),
-        },
-      ],
+      mobile:
+        this.mode() === 'public'
+          ? publicMobile
+          : [
+              {
+                key: 'my-team',
+                label: 'Mój zespół',
+                icon: 'sports_basketball',
+                links: myTeam,
+              },
+              { key: 'league', label: 'Liga', icon: 'leaderboard', links: league.links },
+              { key: 'teams', label: 'Drużyny', icon: 'groups', links: team },
+              { key: 'statistics', label: 'Statystyki', icon: 'bar_chart', links: statistics },
+              {
+                key: 'more',
+                label: 'Więcej',
+                icon: 'more_horiz',
+                links: moreSections.flatMap(
+                  section => section.groups?.flatMap(group => group.links) ?? section.links,
+                ),
+              },
+            ],
     };
     return menus;
   });

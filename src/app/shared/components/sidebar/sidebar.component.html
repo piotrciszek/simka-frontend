@@ -55,34 +55,48 @@
   }
 </nav>
 
-@if (mode() === 'protected') {
-  <nav class="navigation mobile-navigation" aria-label="Nawigacja mobilna">
-    @for (menu of menus().mobile; track menu.key) {
-      @if (menu.key === 'more') {
-        <button
-          type="button"
-          mat-button
-          class="navigation-trigger"
-          [class.active]="isActive(menu.links)"
-          [attr.aria-label]="menu.label"
-          (click)="openMoreSheet()"
-        >
-          <mat-icon aria-hidden="true">{{ menu.icon }}</mat-icon>
-          <span>{{ menu.label }}</span>
-        </button>
-      } @else {
-        <button
-          type="button"
-          mat-button
-          class="navigation-trigger"
-          [class.active]="isActive(menu.links)"
-          [matMenuTriggerFor]="mobileMenu"
-          [attr.aria-label]="menu.label"
-        >
-          <mat-icon aria-hidden="true">{{ menu.icon }}</mat-icon>
-          <span>{{ menu.label }}</span>
-        </button>
-        <mat-menu #mobileMenu="matMenu">
+<nav class="navigation mobile-navigation" aria-label="Nawigacja mobilna">
+  @for (menu of menus().mobile; track menu.key) {
+    @if (menu.key === 'more') {
+      <button
+        type="button"
+        mat-button
+        class="navigation-trigger"
+        [class.active]="isActive(menu.links)"
+        [attr.aria-label]="menu.label"
+        (click)="openMoreSheet()"
+      >
+        <mat-icon aria-hidden="true">{{ menu.icon }}</mat-icon>
+        <span>{{ menu.label }}</span>
+      </button>
+    } @else {
+      <button
+        type="button"
+        mat-button
+        class="navigation-trigger"
+        [class.active]="isActive(menu.links)"
+        [matMenuTriggerFor]="mobileMenu"
+        [attr.aria-label]="menu.label"
+      >
+        <mat-icon aria-hidden="true">{{ menu.icon }}</mat-icon>
+        <span>{{ menu.label }}</span>
+      </button>
+      <mat-menu #mobileMenu="matMenu">
+        @if (menu.groups?.length) {
+          @for (group of menu.groups; track group.label) {
+            <div class="menu-group-label" role="heading" aria-level="3">{{ group.label }}</div>
+            @for (link of group.links; track link.route) {
+              <a
+                mat-menu-item
+                [routerLink]="link.route"
+                routerLinkActive="current-route"
+                ariaCurrentWhenActive="page"
+              >
+                {{ link.label }}
+              </a>
+            }
+          }
+        } @else {
           @for (link of menu.links; track link.route) {
             <a
               mat-menu-item
@@ -93,8 +107,8 @@
               {{ link.label }}
             </a>
           }
-        </mat-menu>
-      }
+        }
+      </mat-menu>
     }
-  </nav>
-}
+  }
+</nav>

@@ -1,24 +1,19 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { signal } from '@angular/core';
 import { provideRouter } from '@angular/router';
 
-import { PlayoffService } from '../../../../core/services/playoff.service';
 import { PublicHeaderComponent } from './public-header.component';
 
 describe('PublicHeaderComponent', () => {
   let component: PublicHeaderComponent;
   let fixture: ComponentFixture<PublicHeaderComponent>;
-  const playoffsAvailable = signal(true);
-
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [PublicHeaderComponent],
-      providers: [provideRouter([]), { provide: PlayoffService, useValue: { playoffsAvailable } }],
+      providers: [provideRouter([])],
     }).compileComponents();
 
     fixture = TestBed.createComponent(PublicHeaderComponent);
     component = fixture.componentInstance;
-    playoffsAvailable.set(true);
     await fixture.whenStable();
   });
 
@@ -50,12 +45,11 @@ describe('PublicHeaderComponent', () => {
     ).toBeTruthy();
   });
 
-  it('should retain the existing navigation menus for mobile', () => {
-    expect(component.menus().map(menu => menu.label)).toEqual([
-      'Roster',
-      'Season',
-      'Playoffs',
-      'History',
-    ]);
+  it('should not render the old public dropdown navigation', () => {
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.nav')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.nav-btn')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.dropdown')).toBeNull();
   });
 });

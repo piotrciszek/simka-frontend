@@ -25,80 +25,6 @@
   cursor: pointer;
 }
 
-@media (max-width: 645px) {
-  .logo {
-    display: none;
-  }
-}
-
-.nav {
-  display: none;
-  gap: 0.25rem;
-  flex: 1;
-}
-
-.nav-item {
-  position: relative;
-}
-
-.nav-btn {
-  background: none;
-  border: none;
-  color: var(--text-secondary);
-  font-size: 0.9rem;
-  padding: 0.5rem 0.75rem;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  border-radius: 4px;
-  transition: all 0.2s;
-
-  &:hover {
-    background: var(--bg-card);
-    color: var(--text-primary);
-  }
-}
-
-.nav-item.open .nav-btn {
-  color: var(--accent);
-}
-
-.chevron {
-  transition: transform 0.2s;
-}
-
-.nav-item.open .chevron {
-  transform: rotate(180deg);
-}
-
-.dropdown {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  background: var(--bg-secondary);
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  min-width: 200px;
-  box-shadow: var(--mat-sys-level3);
-  z-index: 200;
-}
-
-.dropdown-link {
-  display: block;
-  padding: 0.6rem 1rem;
-  color: var(--text-secondary);
-  text-decoration: none;
-  font-size: 0.85rem;
-  cursor: pointer;
-  transition: all 0.2s;
-
-  &:hover {
-    background: var(--bg-card);
-    color: var(--text-primary);
-  }
-}
-
 .header-actions {
   margin-left: auto;
   display: flex;
@@ -136,13 +62,6 @@
   .header-inner {
     gap: 0.5rem;
   }
-  .nav {
-    gap: 0.25rem;
-  }
-  .nav-btn {
-    font-size: 0.85rem;
-    padding: 0.5rem 0.25rem;
-  }
   .login-btn {
     padding: 0.4rem 0.5rem;
 
@@ -153,11 +72,5 @@
     .login-icon {
       display: block;
     }
-  }
-}
-
-@media (max-width: 700px) {
-  .nav {
-    display: flex;
   }
 }

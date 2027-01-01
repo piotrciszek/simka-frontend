@@ -88,8 +88,12 @@ Nie pokazywać jednocześnie pustego wyniku i błędu pobierania. Wspólny kompo
 
 ## Zachowanie na telefonie
 
-- Przy szerokości do 700 px pasek kategorii desktopowych znika. Widoki chronione pokazują przyklejoną do dołu ekranu pięcioelementową nawigację mobilną; publiczny layout tego dolnego paska nie pokazuje i zachowuje dotychczasową nawigację publiczną.
+- Przy szerokości do 700 px pasek kategorii desktopowych znika. Widoki chronione i publiczne pokazują przyklejoną do dołu ekranu pięcioelementową nawigację mobilną. Obie wersje korzystają ze wspólnego komponentu `app-sidebar` i tych samych wysokości oraz stylów paska.
 - Dolny pasek chronionego layoutu ma dokładnie pięć pozycji: Mój zespół (`sports_basketball`), Liga (`leaderboard`), Drużyny (`groups`), Statystyki (`bar_chart`) i Więcej (`more_horiz`). Home nie jest osobną pozycją; dostępny jest przez logo w chronionym navbarze.
+- Publiczny dolny pasek ma dokładnie pięć pozycji bez pozycji Więcej: Liga (`leaderboard`), Drużyny (`groups`), Transfery (`swap_horiz`), Statystyki (`bar_chart`) i Historia (`history`). Pozycja Home nie jest osobna; dostępna jest przez logo publicznego navbaru prowadzące do `/html/standings`.
+- Publiczna pozycja Liga zawiera Tabela, Tabela v2 i Terminarz oraz warunkowo Play-off i Liderzy play-off. Drużyny zawierają Składy, Statystyki, Kontrakty i Kontuzje. Transfery zawierają Transakcje, Wolni agenci i Draft. Statystyki zawierają Liderzy i Nagrody.
+- Publiczna Historia zawiera nagłówki grup Drużyny, Rekordy indywidualne i Wyróżnienia. Drużyny: Wyniki sezonów, Rekordy drużynowe i Mistrzowie. Rekordy indywidualne: W meczu, W sezonie i W karierze. Wyróżnienia: Hall of Fame, All-Star i Numery 1 draftu. Podtytuły są nieklikalnymi nagłówkami.
+- Play-off i Liderzy play-off są ukrywane, gdy `PlayoffService` zgłasza brak playoffów. Ukryte linki nie zostawiają pustych miejsc.
 - Pozycje Mój zespół, Liga, Drużyny i Statystyki są menu rozwijanymi. Pozycja Więcej otwiera panel z akordeonem.
 - Mój zespół zawiera Taktyka i Rosters. Liga zawiera Standings, Standings v2, Schedule oraz warunkowe Play-offs i Play-off Leaders oraz Lista GM. Drużyny zawiera Team Rosters, Team Statistics, Salary Information i Injury Reserve. Statystyki zawiera League Leaders, WM Awards i Porównaj atrybuty graczy.
 - Panel Więcej ma sekcje w kolejności Admin, Rynek, Historia, Pliki i Synergy. Sekcje Admin i Synergy są warunkowe. Admin jest widoczny tylko dla ról `admin` i `komisz`; Synergy dla administratora lub użytkownika z dostępem do Synergy. Play-offs i Play-off Leaders pozostają ukryte, gdy `PlayoffService` zgłasza brak playoffów.
@@ -106,7 +110,7 @@ Nie pokazywać jednocześnie pustego wyniku i błędu pobierania. Wspólny kompo
 
 - `app-layout` — powłoka chronionych stron.
 - `app-navbar` — marka, motyw i akcje użytkownika.
-- `app-sidebar` — wspólny pasek kategorii desktopowych; layout chroniony zachowuje pięcioelementową nawigację mobilną, a publiczny zachowuje dropdowny mobilne w nagłówku.
+- `app-sidebar` — wspólny pasek kategorii desktopowych oraz dolna nawigacja mobilna dla layoutów chronionego i publicznego. Publiczny dolny pasek używa osobnej konfiguracji 5 pozycji, ale tego samego komponentu i stylów co wersja chroniona.
 - `app-player-compare` — porównanie graczy; używać zamiast kopiowania jego widoku.
 - `app-iframe-viewer` — prezentacja zewnętrznych/legacy widoków w iframe.
 - Angular Material `mat-card`, `mat-table` i warianty przycisków są podstawowymi elementami UI; nie tworzyć ich odpowiedników bez potrzeby.
