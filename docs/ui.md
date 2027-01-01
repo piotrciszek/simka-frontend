@@ -88,8 +88,16 @@ Nie pokazywać jednocześnie pustego wyniku i błędu pobierania. Wspólny kompo
 
 ## Zachowanie na telefonie
 
-- Przy szerokości do 700 px pasek kategorii desktopowych znika. Widoki chronione pokazują pięcioelementową nawigację przyklejoną do dołu ekranu; publiczny nagłówek zachowuje dotychczasowe dropdowny nawigacyjne.
-- Dolna nawigacja uwzględnia `env(safe-area-inset-bottom)`. Zachować dodatkowy dolny padding treści, aby ostatni element nie znalazł się pod paskiem.
+- Przy szerokości do 700 px pasek kategorii desktopowych znika. Widoki chronione pokazują przyklejoną do dołu ekranu pięcioelementową nawigację mobilną; publiczny layout tego dolnego paska nie pokazuje i zachowuje dotychczasową nawigację publiczną.
+- Dolny pasek chronionego layoutu ma dokładnie pięć pozycji: Mój zespół (`sports_basketball`), Liga (`leaderboard`), Drużyny (`groups`), Statystyki (`bar_chart`) i Więcej (`more_horiz`). Home nie jest osobną pozycją; dostępny jest przez logo w chronionym navbarze.
+- Pozycje Mój zespół, Liga, Drużyny i Statystyki są menu rozwijanymi. Pozycja Więcej otwiera panel z akordeonem.
+- Mój zespół zawiera Taktyka i Rosters. Liga zawiera Standings, Standings v2, Schedule oraz warunkowe Play-offs i Play-off Leaders oraz Lista GM. Drużyny zawiera Team Rosters, Team Statistics, Salary Information i Injury Reserve. Statystyki zawiera League Leaders, WM Awards i Porównaj atrybuty graczy.
+- Panel Więcej ma sekcje w kolejności Admin, Rynek, Historia, Pliki i Synergy. Sekcje Admin i Synergy są warunkowe. Admin jest widoczny tylko dla ról `admin` i `komisz`; Synergy dla administratora lub użytkownika z dostępem do Synergy. Play-offs i Play-off Leaders pozostają ukryte, gdy `PlayoffService` zgłasza brak playoffów.
+- Sekcje panelu Więcej mają ikony: Admin `settings`, Rynek `swap_horiz`, Historia `history`, Pliki `description`, Synergy `bolt`. Admin zawiera Panel Admina, Log aktywności, Log ustawień, Day Score Generator, Generuj statystyki i Przebudowa bazy graczy. Rynek zawiera Transactions, Free Agents i Draft Preview. Historia zawiera pod nagłówkami Drużyny, Rekordy graczy i Wyróżnienia odpowiednio Historical Team Performance, Team Records i Past Champions; Player Game Records, Player Season Records i Player Career Records; oraz Hall of Fame, All-Star Weekend Winners i Past #1 Overall Picks. Pliki zawiera Pliki CSV, Porównanie CSV, Pliki PBP i Pliki Save. Synergy zawiera Statystyki sumy, Statystyki per game, Porównaj statystyki graczy, Ranking scorerów, Trade Machine i Trade Machine Summary.
+- Akordeon panelu pozwala otworzyć tylko jedną sekcję naraz. Początkowo otwierana jest sekcja bieżącej strony; gdy bieżąca trasa nie należy do Więcej, domyślnie otwierany jest Admin dla ról `admin`/`komisz`, a dla pozostałych ról wszystkie sekcje są zwinięte. Podtytuły historii są nagłówkami nieklikalnymi bez dodatkowego poziomu rozwijania.
+- Panel Więcej ma maksymalną wysokość 85% ekranu i przewijany wewnętrzny obszar. Wybranie linku zamyka panel; panel można również zamknąć gestem w dół, tapnięciem w tło i klawiszem Esc.
+- Dolna nawigacja uwzględnia `env(safe-area-inset-bottom)`, zachowuje wysokość 64 px plus bezpieczny obszar i dodatkowy dolny padding treści. Podświetla pozycję należącą do bieżącej trasy; strony z panelu Więcej podświetlają pozycję Więcej i aktywny link wewnątrz panelu.
+- Każda pozycja paska i sekcja panelu ma dostępny `aria-label`; wiersze linków mają co najmniej 48 px wysokości.
 - Nagłówek zwęża się do co najmniej 56 px; nazwa użytkownika i chevron menu są ukrywane, ale przycisk profilu pozostaje dostępny.
 - Przy szerokości do 600 px zachować dla kontrolek nagłówka cel dotykowy co najmniej 44 × 44 px.
 - Menu kategorii pozostaje osiągalne dotykiem i klawiaturą; nie uzależniać obsługi wyłącznie od hovera.

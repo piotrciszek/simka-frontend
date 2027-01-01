@@ -4,18 +4,34 @@ import { IsActiveMatchOptions, Router, RouterLink, RouterLinkActive } from '@ang
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
+import { MatBottomSheet, MatBottomSheetModule } from '@angular/material/bottom-sheet';
 import { NavLink, NavMenu } from '../../../core/constants/nav.model';
 import { AuthService } from '../../../core/services/auth.service';
 import { PlayoffService } from '../../../core/services/playoff.service';
+import { MoreSheetComponent, MoreSheetSection } from './more-sheet.component';
 
 interface SidebarMenus {
   desktop: NavMenu[];
-  mobile: NavMenu[];
+  mobile: MobileMenu[];
+}
+
+interface MobileMenu {
+  key: string;
+  label: string;
+  icon: string;
+  links: NavLink[];
 }
 
 @Component({
   selector: 'app-sidebar',
-  imports: [RouterLink, RouterLinkActive, MatButtonModule, MatIconModule, MatMenuModule],
+  imports: [
+    RouterLink,
+    RouterLinkActive,
+    MatButtonModule,
+    MatIconModule,
+    MatMenuModule,
+    MatBottomSheetModule,
+  ],
   templateUrl: './sidebar.component.html',
   styleUrl: './sidebar.component.scss',
 })
@@ -24,6 +40,8 @@ export class SidebarComponent {
   private readonly authService = inject(AuthService);
   private readonly playoffService = inject(PlayoffService);
   private readonly router = inject(Router);
+  private readonly bottomSheet = inject(MatBottomSheet);
+  private moreSections: MoreSheetSection[] = [];
   private readonly currentUser = toSignal(this.authService.currentUser$, {
     initialValue: this.authService.getCurrentUser(),
   });
@@ -140,45 +158,6 @@ export class SidebarComponent {
             { label: 'Trade Machine', route: '/trade-machine' },
           ]
         : [];
-    const home: NavLink[] = [{ label: 'Home', route: '/home' }];
-    const management: NavLink[] = [...myTeam, { label: 'Lista GM', route: '/gm-list' }, ...team];
-    const season: NavLink[] = [
-      { label: 'Standings', route: '/standings' },
-      { label: 'Standings v2', route: '/standings-v2' },
-      { label: 'Schedule', route: '/schedule' },
-      { label: 'League Leaders', route: '/league-leaders' },
-      { label: 'WM Awards', route: '/wm-awards' },
-      { label: 'Draft Preview', route: '/draft-preview' },
-      { label: 'Transactions', route: '/transactions' },
-      { label: 'Free Agents', route: '/free-agents' },
-    ];
-    const playoffs: NavLink[] = this.playoffService.playoffsAvailable()
-      ? [
-          { label: 'Play-offs', route: '/playoffs' },
-          { label: 'Play-off Leaders', route: '/playoff-leaders' },
-        ]
-      : [];
-    const historyLinks: NavLink[] = [
-      { label: 'Historical Team Performance', route: '/historical-team-performance' },
-      { label: 'Team Records', route: '/team-records' },
-      { label: 'All-Star Weekend Winners', route: '/allstar-winners' },
-      { label: 'Player Game Records', route: '/player-game-records' },
-      { label: 'Player Season Records', route: '/player-season-records' },
-      { label: 'Player Career Records', route: '/player-career-records' },
-      { label: 'Past Champions', route: '/past-champions' },
-      { label: 'Hall of Fame', route: '/hall-of-fame' },
-      { label: 'Past #1 Overall Picks', route: '/past-picks' },
-    ];
-    const more: NavLink[] = [
-      { label: 'Pliki CSV', route: '/csv-files' },
-      { label: 'Porównanie CSV', route: '/csv-compare' },
-      { label: 'Porównaj atrybuty graczy', route: '/compare-attributes' },
-      { label: 'Pliki PBP', route: '/pbp-files' },
-      { label: 'Pliki Save', route: '/save-files' },
-      ...synergy,
-      ...admin,
-    ];
-
     const desktop: NavMenu[] = [
       { key: 'my-team', label: 'Moja drużyna', links: myTeam },
       ...(admin.length ? [{ key: 'admin', label: 'Admin', links: admin }] : []),
@@ -190,6 +169,33 @@ export class SidebarComponent {
       { key: 'files', label: 'Pliki', links: files },
       ...(synergy.length ? [{ key: 'synergy', label: 'Synergy', links: synergy }] : []),
     ];
+    const moreSections: MoreSheetSection[] = [
+      ...(admin.length ? [{ key: 'admin', label: 'Admin', icon: 'settings', links: admin }] : []),
+      { key: 'market', label: 'Rynek', icon: 'swap_horiz', links: market },
+      {
+        key: 'history',
+        label: 'Historia',
+        icon: 'history',
+        links: history.links,
+        groups: history.groups?.map(group => ({ label: group.label, links: group.links })),
+      },
+      { key: 'files', label: 'Pliki', icon: 'description', links: files },
+      ...(synergy.length
+        ? [
+            {
+              key: 'synergy',
+              label: 'Synergy',
+              icon: 'bolt',
+              links: [
+                ...synergy,
+                { label: 'Trade Machine Summary', route: '/trade-machine/summary' },
+              ],
+            },
+          ]
+        : []),
+    ];
+    this.moreSections = moreSections;
+
     const publicKeys = new Set(['league', 'teams', 'market', 'statistics', 'history']);
     const publicDesktop = desktop
       .filter(menu => publicKeys.has(menu.key))
@@ -214,15 +220,23 @@ export class SidebarComponent {
     const menus: SidebarMenus = {
       desktop: this.mode() === 'public' ? publicDesktop : desktop,
       mobile: [
-        { key: 'home', label: 'Start', links: home },
         {
-          key: 'management',
-          label: 'Zespół',
-          links: management,
+          key: 'my-team',
+          label: 'Mój zespół',
+          icon: 'sports_basketball',
+          links: myTeam,
         },
-        { key: 'season', label: 'Sezon', links: [...season, ...playoffs] },
-        { key: 'history', label: 'Historia', links: historyLinks },
-        { key: 'more', label: 'Więcej', links: more },
+        { key: 'league', label: 'Liga', icon: 'leaderboard', links: league.links },
+        { key: 'teams', label: 'Drużyny', icon: 'groups', links: team },
+        { key: 'statistics', label: 'Statystyki', icon: 'bar_chart', links: statistics },
+        {
+          key: 'more',
+          label: 'Więcej',
+          icon: 'more_horiz',
+          links: moreSections.flatMap(
+            section => section.groups?.flatMap(group => group.links) ?? section.links,
+          ),
+        },
       ],
     };
     return menus;
@@ -237,5 +251,29 @@ export class SidebarComponent {
 
   isActive(links: NavLink[]): boolean {
     return links.some(link => this.router.isActive(link.route, this.activeMatchOptions));
+  }
+
+  openMoreSheet(): void {
+    const currentSection = this.moreSections.find(section =>
+      (section.groups?.flatMap(group => group.links) ?? section.links).some(link =>
+        this.router.isActive(link.route, this.activeMatchOptions),
+      ),
+    );
+    const role = this.currentUser()?.role;
+    const defaultSection =
+      currentSection?.key ??
+      (role === 'admin' || role === 'komisz'
+        ? (this.moreSections.find(section => section.key === 'admin')?.key ?? null)
+        : null);
+
+    this.bottomSheet.open(MoreSheetComponent, {
+      data: { sections: this.moreSections, defaultSection },
+      ariaLabel: 'Panel Więcej',
+      maxHeight: '85dvh',
+      hasBackdrop: true,
+      disableClose: false,
+      closeOnNavigation: true,
+      panelClass: 'more-bottom-sheet',
+    });
   }
 }

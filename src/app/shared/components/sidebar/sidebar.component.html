@@ -58,28 +58,28 @@
 @if (mode() === 'protected') {
   <nav class="navigation mobile-navigation" aria-label="Nawigacja mobilna">
     @for (menu of menus().mobile; track menu.key) {
-      @if (menu.key === 'home') {
-        <a
+      @if (menu.key === 'more') {
+        <button
+          type="button"
           mat-button
           class="navigation-trigger"
-          [routerLink]="menu.links[0].route"
-          routerLinkActive="active"
+          [class.active]="isActive(menu.links)"
           [attr.aria-label]="menu.label"
-          ariaCurrentWhenActive="page"
+          (click)="openMoreSheet()"
         >
-          {{ menu.label }}
-        </a>
+          <mat-icon aria-hidden="true">{{ menu.icon }}</mat-icon>
+          <span>{{ menu.label }}</span>
+        </button>
       } @else {
         <button
+          type="button"
           mat-button
           class="navigation-trigger"
           [class.active]="isActive(menu.links)"
           [matMenuTriggerFor]="mobileMenu"
           [attr.aria-label]="menu.label"
         >
-          @if (menu.key === 'more') {
-            <mat-icon aria-hidden="true">more_horiz</mat-icon>
-          }
+          <mat-icon aria-hidden="true">{{ menu.icon }}</mat-icon>
           <span>{{ menu.label }}</span>
         </button>
         <mat-menu #mobileMenu="matMenu">

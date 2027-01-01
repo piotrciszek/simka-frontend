@@ -2,14 +2,25 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
 import { provideHttpClient } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
+import { of } from 'rxjs';
 
 import { PlayoffService } from '../../../core/services/playoff.service';
+import { AuthService } from '../../../core/services/auth.service';
 import { SidebarComponent } from './sidebar.component';
 
 describe('SidebarComponent', () => {
   let component: SidebarComponent;
   let fixture: ComponentFixture<SidebarComponent>;
   const playoffsAvailable = signal(false);
+  const currentUser = {
+    id: 1,
+    username: 'komisz',
+    role: 'komisz',
+    isActive: true,
+    mustChangePassword: false,
+    canAccessSynergy: true,
+    createdAt: '',
+  };
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -18,6 +29,13 @@ describe('SidebarComponent', () => {
         provideHttpClient(),
         provideRouter([]),
         { provide: PlayoffService, useValue: { playoffsAvailable } },
+        {
+          provide: AuthService,
+          useValue: {
+            currentUser$: of(currentUser),
+            getCurrentUser: () => currentUser,
+          },
+        },
       ],
     }).compileComponents();
 
@@ -31,17 +49,35 @@ describe('SidebarComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should show only the more icon in mobile navigation', () => {
+  it('should show five protected mobile navigation positions with icons', () => {
     fixture.detectChanges();
 
-    const icons = fixture.nativeElement.querySelectorAll('mat-icon');
+    const triggers = [
+      ...fixture.nativeElement.querySelectorAll('.mobile-navigation .navigation-trigger'),
+    ] as HTMLElement[];
+    const labels = triggers.map(trigger => trigger.getAttribute('aria-label'));
+    const icons = triggers.map(trigger => trigger.querySelector('mat-icon')?.textContent?.trim());
 
-    expect(icons.length).toBe(1);
-    expect(icons[0].textContent.trim()).toBe('more_horiz');
+    expect(labels).toEqual(['Mój zespół', 'Liga', 'Drużyny', 'Statystyki', 'Więcej']);
+    expect(icons).toEqual([
+      'sports_basketball',
+      'leaderboard',
+      'groups',
+      'bar_chart',
+      'more_horiz',
+    ]);
     expect(fixture.nativeElement.querySelector('.desktop-navigation mat-icon')).toBeNull();
   });
 
-  it('should remove Start from desktop and keep it in mobile navigation', () => {
+  it('should expose all 43 protected menu pages in the widest mobile configuration', () => {
+    playoffsAvailable.set(true);
+    fixture.detectChanges();
+
+    const routes = component.menus().mobile.flatMap(menu => menu.links.map(link => link.route));
+    expect(new Set(routes).size).toBe(43);
+  });
+
+  it('should keep Home in the navbar and remove the old Start mobile position', () => {
     fixture.detectChanges();
 
     expect(
@@ -53,10 +89,10 @@ describe('SidebarComponent', () => {
       ),
     ).toBe(false);
     expect(
-      fixture.nativeElement
-        .querySelector('.mobile-navigation a.navigation-trigger')
-        ?.getAttribute('href'),
-    ).toBe('/home');
+      [...fixture.nativeElement.querySelectorAll('.mobile-navigation .navigation-trigger')].some(
+        (trigger: HTMLElement) => trigger.textContent?.trim() === 'Start',
+      ),
+    ).toBe(false);
   });
 
   it('should expose all public pages and hide the playoff group when unavailable', () => {
