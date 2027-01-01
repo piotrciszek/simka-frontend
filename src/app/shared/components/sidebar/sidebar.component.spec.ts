@@ -115,6 +115,7 @@ describe('SidebarComponent', () => {
       '/tactics-log': 'Log ustawień',
       '/dsg': 'Generator wyników',
       '/generate-stats': 'Generuj statystyki',
+      '/mdb-import': 'Import MDB',
       '/rebuild-player-db': 'Przebudowa bazy',
       '/standings': 'Tabela',
       '/standings-v2': 'Tabela v2',
@@ -164,7 +165,7 @@ describe('SidebarComponent', () => {
     ).toEqual(['Drużyny', 'Rekordy indywidualne', 'Wyróżnienia']);
   });
 
-  it('should expose all 43 unique, configured routes in both protected menus at full access', () => {
+  it('should expose all 44 unique, configured routes in both protected menus at full access', () => {
     setCurrentUser('admin', false);
     playoffsAvailable.set(true);
     tradeMachineService.setSummaryReady(true);
@@ -174,8 +175,8 @@ describe('SidebarComponent', () => {
     const desktopRoutes = flattenedRoutes(menus.desktop);
     const mobileRoutes = flattenedRoutes(menus.mobile);
 
-    expectMenuRoutes(desktopRoutes, 43);
-    expectMenuRoutes(mobileRoutes, 43);
+    expectMenuRoutes(desktopRoutes, 44);
+    expectMenuRoutes(mobileRoutes, 44);
     expect([...desktopRoutes].sort()).toEqual([...mobileRoutes].sort());
   });
 
