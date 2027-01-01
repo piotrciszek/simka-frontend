@@ -38,6 +38,8 @@ export class MoreSheetComponent {
   readonly expandedSection = signal<string | null>(this.data.defaultSection);
   readonly dragOffset = signal(0);
   private dragging = false;
+  private dragMoved = false;
+  private suppressNextPointerClick = false;
   private startY = 0;
 
   private readonly activeMatchOptions: IsActiveMatchOptions = {
@@ -65,15 +67,28 @@ export class MoreSheetComponent {
     this.bottomSheetRef.dismiss();
   }
 
+  handleClick(event: MouseEvent): void {
+    if (event.detail > 0 && this.suppressNextPointerClick) {
+      this.suppressNextPointerClick = false;
+      return;
+    }
+
+    this.dismiss();
+  }
+
   startDrag(event: PointerEvent): void {
     this.dragging = true;
+    this.dragMoved = false;
+    this.suppressNextPointerClick = false;
     this.startY = event.clientY;
     (event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId);
   }
 
   drag(event: PointerEvent): void {
     if (!this.dragging) return;
-    this.dragOffset.set(Math.max(0, event.clientY - this.startY));
+    const offset = event.clientY - this.startY;
+    this.dragMoved ||= offset > 0;
+    this.dragOffset.set(Math.max(0, offset));
   }
 
   endDrag(): void {
@@ -83,6 +98,7 @@ export class MoreSheetComponent {
       this.dismiss();
       return;
     }
+    this.suppressNextPointerClick = this.dragMoved;
     this.dragOffset.set(0);
   }
 }
