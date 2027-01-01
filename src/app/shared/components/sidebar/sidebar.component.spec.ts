@@ -69,6 +69,72 @@ describe('SidebarComponent', () => {
     expect(fixture.nativeElement.querySelector('.desktop-navigation mat-icon')).toBeNull();
   });
 
+  it('should use the configured Polish labels in protected desktop and mobile menus', () => {
+    playoffsAvailable.set(true);
+    fixture.detectChanges();
+
+    const menus = component.menus();
+    const desktopLinks = menus.desktop.flatMap(
+      menu => menu.groups?.flatMap(group => group.links) ?? menu.links,
+    );
+    const mobileLinks = menus.mobile.flatMap(menu => menu.links);
+    const expectedLabels = {
+      '/team-tactics': 'Taktyka',
+      '/rosters': 'Skład',
+      '/admin-panel': 'Panel',
+      '/activity-log': 'Log aktywności',
+      '/tactics-log': 'Log ustawień',
+      '/dsg': 'Generator wyników',
+      '/generate-stats': 'Generuj statystyki',
+      '/rebuild-player-db': 'Przebudowa bazy',
+      '/standings': 'Tabela',
+      '/standings-v2': 'Tabela v2',
+      '/schedule': 'Terminarz',
+      '/playoffs': 'Play-off',
+      '/playoff-leaders': 'Liderzy play-off',
+      '/gm-list': 'Lista GM',
+      '/team-rosters': 'Składy',
+      '/team-statistics': 'Statystyki',
+      '/salary-info': 'Kontrakty',
+      '/injury-reserve': 'Kontuzje',
+      '/transactions': 'Transakcje',
+      '/free-agents': 'Wolni agenci',
+      '/draft-preview': 'Draft',
+      '/league-leaders': 'Liderzy',
+      '/wm-awards': 'Nagrody',
+      '/compare-attributes': 'Atrybuty zawodników',
+      '/historical-team-performance': 'Wyniki sezonów',
+      '/team-records': 'Rekordy drużynowe',
+      '/past-champions': 'Mistrzowie',
+      '/player-game-records': 'W meczu',
+      '/player-season-records': 'W sezonie',
+      '/player-career-records': 'W karierze',
+      '/hall-of-fame': 'Hall of Fame',
+      '/allstar-winners': 'All-Star',
+      '/past-picks': 'Numery 1 draftu',
+      '/csv-files': 'CSV',
+      '/csv-compare': 'Porównanie CSV',
+      '/pbp-files': 'PBP',
+      '/save-files': 'Save',
+      '/advanced-stats': 'Sumy',
+      '/advanced-statsp': 'Średnie',
+      '/compare-stats': 'Porównanie zawodników',
+      '/scorers-ranking': 'Ranking strzelców',
+      '/trade-machine': 'Trade Machine',
+    };
+    const labelsByRoute = (links: { route: string; label: string }[]) =>
+      Object.fromEntries(links.map(({ route, label }) => [route, label]));
+
+    expect(labelsByRoute(desktopLinks)).toMatchObject(expectedLabels);
+    expect(labelsByRoute(mobileLinks)).toMatchObject(expectedLabels);
+    expect(menus.desktop.find(menu => menu.key === 'my-team')?.label).toBe('Moja drużyna');
+    expect(menus.mobile.find(menu => menu.key === 'my-team')?.label).toBe('Mój zespół');
+    expect(menus.desktop.find(menu => menu.key === 'market')?.label).toBe('Transfery');
+    expect(
+      menus.desktop.find(menu => menu.key === 'history')?.groups?.map(group => group.label),
+    ).toEqual(['Drużyny', 'Rekordy indywidualne', 'Wyróżnienia']);
+  });
+
   it('should expose all 43 protected menu pages in the widest mobile configuration', () => {
     playoffsAvailable.set(true);
     fixture.detectChanges();
@@ -146,7 +212,56 @@ describe('SidebarComponent', () => {
     expect(routes).toHaveLength(23);
     expect(routes.map(link => link.route).sort()).toEqual(publicRoutes.sort());
     expect(league?.groups?.map(group => group.label)).toEqual(['Rozgrywki', 'Play-offy']);
-    expect(routes.map(link => link.label)).toContain('Salary Information');
+    expect(routes.map(link => link.label)).toContain('Kontrakty');
+  });
+
+  it('should use the same Polish labels in public desktop and mobile menus', () => {
+    fixture.componentRef.setInput('mode', 'public');
+    playoffsAvailable.set(true);
+    fixture.detectChanges();
+
+    const menus = component.menus();
+    const desktopLinks = menus.desktop.flatMap(
+      menu => menu.groups?.flatMap(group => group.links) ?? menu.links,
+    );
+    const mobileLinks = menus.mobile.flatMap(menu => menu.links);
+    const expectedLabels = {
+      '/html/standings': 'Tabela',
+      '/html/standings-v2': 'Tabela v2',
+      '/html/schedule': 'Terminarz',
+      '/html/playoffs': 'Play-off',
+      '/html/playoff-leaders': 'Liderzy play-off',
+      '/html/team-rosters': 'Składy',
+      '/html/team-statistics': 'Statystyki',
+      '/html/salary-info': 'Kontrakty',
+      '/html/injury-reserve': 'Kontuzje',
+      '/html/transactions': 'Transakcje',
+      '/html/free-agents': 'Wolni agenci',
+      '/html/draft-preview': 'Draft',
+      '/html/league-leaders': 'Liderzy',
+      '/html/wm-awards': 'Nagrody',
+      '/html/historical-team-performance': 'Wyniki sezonów',
+      '/html/team-records': 'Rekordy drużynowe',
+      '/html/past-champions': 'Mistrzowie',
+      '/html/player-game-records': 'W meczu',
+      '/html/player-season-records': 'W sezonie',
+      '/html/player-career-records': 'W karierze',
+      '/html/hall-of-fame': 'Hall of Fame',
+      '/html/allstar-winners': 'All-Star',
+      '/html/past-picks': 'Numery 1 draftu',
+    };
+    const labelsByRoute = (links: { route: string; label: string }[]) =>
+      Object.fromEntries(links.map(({ route, label }) => [route, label]));
+
+    expect(labelsByRoute(desktopLinks)).toEqual(expectedLabels);
+    expect(labelsByRoute(mobileLinks)).toEqual(expectedLabels);
+    expect(menus.desktop.map(menu => menu.label)).toEqual([
+      'Liga',
+      'Drużyny',
+      'Transfery',
+      'Statystyki',
+      'Historia',
+    ]);
   });
 
   it('should expose five public mobile positions with the public routes', () => {
