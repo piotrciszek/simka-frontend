@@ -35,4 +35,12 @@ describe('MdbService', () => {
     expect(request.request.body).toEqual({ extractionId: 'id', confirmOverwrite: true });
     request.flush({});
   });
+
+  it('pyta o status importu i o bieżący import', () => {
+    service.getImport(5).subscribe();
+    service.getCurrentImport().subscribe();
+
+    expect(http.expectOne(`${environment.apiUrl}/mdb/imports/5`).request.method).toBe('GET');
+    expect(http.expectOne(`${environment.apiUrl}/mdb/imports/current`).request.method).toBe('GET');
+  });
 });

@@ -1,5 +1,5 @@
-// Kontrakty POST /mdb/extract i POST /mdb/import — odpowiadają typom z backendu
-// (routes/mdb.ts, services/mdbImportService.ts)
+// Kontrakty endpointów /mdb — odpowiadają typom z backendu
+// (routes/mdb.ts, types/mdbImport.ts)
 
 export interface MdbSeasonInfo {
   season: number;
@@ -29,11 +29,46 @@ export interface MdbImportRequest {
   confirmOverwrite?: true;
 }
 
-export interface MdbImportResponse extends MdbSeasonInfo {
+// Odpowiedź 202: plik przeszedł walidację, zapis do bazy trwa w tle
+export interface MdbImportAccepted extends MdbSeasonInfo {
   message: string;
+  importId: number;
+  extractionId: string;
+}
+
+export type MdbImportStatus = 'running' | 'success' | 'failed' | 'interrupted';
+
+export type MdbImportTableName = 'mdb_teams' | 'mdb_schedule' | 'mdb_exhibition_schedule';
+
+export interface MdbImportTableProgress {
+  name: MdbImportTableName;
+  status: 'pending' | 'writing' | 'done';
+  rowsWritten: number;
+  rowsDeleted: number;
+}
+
+// GET /mdb/imports/:id
+export interface MdbImportDetails {
+  id: number;
+  extractionId: string;
+  status: MdbImportStatus;
+  // false także przy 'success', dopóki trwa backup
+  finished: boolean;
+  season: number | null;
+  seasonDay: number | null;
   // Dzień ostatniego rozegranego meczu — to nie to samo co seasonDay
   lastPlayedDay: number | null;
-  teams: number;
-  games: number;
+  fileStage: string | null;
+  tables: MdbImportTableProgress[];
+  warnings: string[];
+  errorCode: 'MDB_INVALID_DATA' | 'MDB_IMPORT_FAILED' | null;
+  errorMessage: string | null;
   backupDirectory: string | null;
+  startedAt: string | null;
+  finishedAt: string | null;
+}
+
+// GET /mdb/imports/current — null, gdy nic nie trwa i nic nie zostało przerwane
+export interface MdbCurrentImportResponse {
+  import: MdbImportDetails | null;
 }
