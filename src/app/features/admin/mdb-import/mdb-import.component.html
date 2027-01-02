@@ -61,7 +61,11 @@
           </div>
         </div>
 
-        @if (current.kind === 'extracting' || current.kind === 'importing') {
+        @if (
+          current.kind === 'checking' ||
+          current.kind === 'extracting' ||
+          current.kind === 'importing'
+        ) {
           <mat-progress-bar mode="indeterminate" aria-label="Trwa przetwarzanie" />
         }
 
@@ -69,6 +73,7 @@
         @if (
           (current.kind === 'importing' ||
             current.kind === 'confirm' ||
+            current.kind === 'interrupted' ||
             current.kind === 'error') &&
           current.extraction
         ) {
@@ -77,15 +82,44 @@
           </p>
         }
 
+        @if (current.kind === 'importing') {
+          @if (current.foreign) {
+            <p class="notice" role="status">
+              Trwa import uruchomiony wcześniej — pokazuję jego postęp.
+            </p>
+          }
+          @if (current.progress) {
+            <ul class="table-progress" aria-label="Postęp importu" aria-live="polite">
+              @for (row of progressRows(current.progress); track row.name) {
+                <li>{{ row.label }}: {{ row.text }}</li>
+              }
+            </ul>
+            @if (current.progress.status === 'success') {
+              <p class="notice" role="status">Kończenie: kopia zapasowa eksportu…</p>
+            }
+          }
+        }
+
         @if (current.kind === 'idle' && current.notice) {
           <p class="notice" role="status">{{ current.notice }}</p>
+        } @else if (current.kind === 'interrupted') {
+          <div class="alert alert-error" role="alert">Import przerwany, dane bez zmian. Ponów</div>
         } @else if (current.kind === 'error') {
           <div class="alert alert-error" role="alert">{{ current.message }}</div>
         } @else if (current.kind === 'success') {
           <div class="alert alert-success" role="status">
             <p>Zaimportowano. {{ successText(current.result) }}</p>
-            <p>Drużyny: {{ current.result.teams }}, mecze: {{ current.result.games }}</p>
+            <p>
+              Drużyny: {{ rowsWritten(current.result, 'mdb_teams') }}, mecze:
+              {{ rowsWritten(current.result, 'mdb_schedule') }}
+            </p>
           </div>
+          @if (current.foreign) {
+            <p class="notice" role="status">
+              To wynik importu uruchomionego wcześniej, nie Twojego ostatniego pliku. Aby
+              zaimportować swój, uruchom przetwarzanie ponownie.
+            </p>
+          }
           @if (current.result.backupDirectory === null) {
             <div class="alert alert-warning" role="alert">
               Dane są w bazie, ale nie udało się zrobić kopii zapasowej eksportu.
